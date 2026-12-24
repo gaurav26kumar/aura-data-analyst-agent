@@ -17,9 +17,9 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Zephyrex21/ai-data-analyst-agent.git"
+    "url": "https://github.com/gaurav26kumar/ai-data-analyst-redesign.git"
   },
-  "homepage": "https://ai-data-analyst-agent-one.vercel.app/",
+  "homepage": "https://ai-data-analyst-redesign.vercel.app/",
   "type": "module",
   "scripts": {
     "dev": "vite",

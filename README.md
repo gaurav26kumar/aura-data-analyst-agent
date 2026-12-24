@@ -2,11 +2,11 @@
 
 <img src="public/og-image.png" alt="AI Data Analyst Agent — ask your data and see the proof" width="100%" />
 
-# AI Data Analyst Agent
+# Aura · AI Data Analyst
 
 **An agentic analytics engine with structured plans, deterministic execution and independent numerical verification.**
 
-[Live application](https://ai-data-analyst-agent-one.vercel.app/) · [Architecture](#architecture) · [Evaluation](#reproducible-benchmarks) · [Local development](#local-development) · [Testing](#testing)
+[Live application](https://ai-data-analyst-redesign.vercel.app/) · [Architecture](#architecture) · [Evaluation](#reproducible-benchmarks) · [Local development](#local-development) · [Testing](#testing)
 
 ![React](https://img.shields.io/badge/React-19-087ea4)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6)
@@ -18,17 +18,19 @@
 
 ## Overview
 
+Aura builds on [Saurabh’s MIT-licensed project](https://github.com/Zephyrex21/ai-data-analyst-agent). Try the example, open the calculation details, then switch to **Explore data** to search and sort records. Press Ctrl+K or Cmd+K to return to the question box. See [verification notes](VERIFICATION.md) for local checks and hosted service requirements.
+
 Upload CSV, Excel or JSON data, ask questions in plain English, and explore the results as charts, tables and statistical summaries. Rather than relying on a language model to invent an answer from a sample, the agent turns supported questions into structured analytical plans, validates them against the schema, compiles them to SQL and independently cross-checks the result. More complex questions use validated SQL or Python, executed locally in the browser.
 
 The application includes a **bundled sales dataset** (1,440 rows) for a quick demo without creating an account. The interactive sample charts and SQL examples use precomputed totals and consume no AI quota. Choose a suggested question to edit it, or attach your own file. Sending a question opens the workspace and runs the normal analysis pipeline, which can use model quota. Opening a dataset with an empty prompt skips the question. The file and draft pass between routes in memory.
 
 ## Engineering highlights
 
-> Engineered an agentic data analysis system featuring structured analytical planning, deterministic SQL compilation, independent numerical verification for supported queries, self-correction, multi-provider LLM failover, and a reproducible evaluation framework with 397 passing automated tests.
+> Engineered an agentic data analysis system featuring structured analytical planning, deterministic SQL compilation, independent numerical verification for supported queries, self-correction, multi-provider LLM failover, and a reproducible evaluation framework with 399 passing automated tests.
 
 | Evidence | Result |
 |---|---:|
-| Automated tests | **397 / 397 passed** |
+| Automated tests | **399 / 399 passed** |
 | Offline numerical execution checks | **150 / 150 passed** |
 | Structured-plan gold-answer cases | **15 / 15 passed** |
 | Natural-language local planner → DuckDB → independent check | **116 / 116 first-attempt correct** (108 synthetic + 8 Iris) |
@@ -102,7 +104,7 @@ For a live model demonstration, ask “Which team generated the most revenue?”
 
 ## Try the application
 
-1. Open the [live application](https://ai-data-analyst-agent-one.vercel.app/).
+1. Open the [live application](https://ai-data-analyst-redesign.vercel.app/).
 2. Launch the workspace and upload a file (up to 25 MB), or select the bundled sales dataset.
 3. Ask a question such as **Which region generated the most revenue?**
 4. Explore the result by switching its visualization or viewing the underlying table.
@@ -209,8 +211,8 @@ eval/               Live model evaluation suite
 Use a recent Node.js version compatible with the installed Vite version and npm.
 
 ```bash
-git clone https://github.com/Zephyrex21/ai-data-analyst-agent.git
-cd ai-data-analyst-agent
+git clone https://github.com/gaurav26kumar/ai-data-analyst-redesign.git
+cd ai-data-analyst-redesign
 npm ci
 npm run dev
 ```
