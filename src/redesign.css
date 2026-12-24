@@ -1,0 +1,21 @@
+:root { --ink:#191931; --violet:#5041ce; --paper:#f6f6fb; --rule:#ddddeb; }
+:root[data-theme=dark] { --ink:#f1f0ff; --violet:#b6abff; --paper:#10101d; --rule:#34344a; }
+body :focus-visible { outline:3px solid var(--violet); outline-offset:3px; }
+.sales-preview {
+  background:radial-gradient(ellipse at top right,#473b90,transparent 60%),#191932;
+  color:#fff; padding:clamp(20px,3vw,40px); border-radius:26px;
+  box-shadow:0 30px 65px -32px #36278690; font-variant-numeric:tabular-nums;
+}
+.sales-preview header {display:flex; justify-content:space-between; font-size:14px; font-weight:600}
+.sales-preview header span,.sales-preview p {color:#c4c4de; font-weight:400; font-size:13px}
+.sales-preview p {margin-top:32px}
+.sales-preview strong {font-size:clamp(32px,4vw,54px); letter-spacing:-.06em; font-weight:550}
+.breakdown {display:flex;gap:4px;margin:22px 0;border-bottom:1px solid #ffffff24}
+.breakdown button {padding:10px 12px;font-size:13px;color:#cbc8ef}
+.breakdown button[aria-pressed=true] {color:white;border-bottom:2px solid #b8adff}
+.sales-row {display:grid;grid-template-columns:5em 1fr auto;align-items:center;gap:12px;font-size:13px;margin:18px 0}
+.sales-row div,.sales-row i {height:13px;border-radius:4px;background:#ffffff14;display:block}
+.sales-row i {background:#9383ff}
+.breakdown + .sales-row i {background:#83ead0}
+.run-example {margin-top:14px;background:white;color:#252345;border-radius:12px;padding:13px;width:100%;font-size:14px;font-weight:650}
+.run-example:hover {background:#dbfdf3}
