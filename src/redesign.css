@@ -121,3 +121,4 @@ dialog.proof-drawer {margin:0 0 0 auto;height:100dvh;max-height:100dvh;border-ra
 .explore-controls input[type=search] {background:var(--color-surface);border:1px solid var(--rule);border-radius:10px;padding:10px 14px;min-width:0;flex:1}
 .explore-controls button:disabled {opacity:.48}
 .dataset-preview td:has(.italic) {background:color-mix(in srgb,#edb333 15%,transparent)}
+.board:fullscreen {background:var(--paper);overflow:auto;padding:3vw;color:var(--ink)}

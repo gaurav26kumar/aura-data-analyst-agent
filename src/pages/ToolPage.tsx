@@ -206,6 +206,16 @@ export function ToolPage() {
     if (!window.matchMedia("(min-width: 1024px)").matches) setSidebarOpen(false);
   }
 
+  function movePin(index: number, offset: number) {
+    setPins(previous => {
+      const next = [...previous];
+      const target = index + offset;
+      if (!next[index] || !next[target]) return previous;
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  }
+
   function handleExportConversation() {
     if (csv.data) downloadConversationReport(ask.turns, csv.data.fileName, devMode.devMode);
   }
@@ -259,12 +269,18 @@ export function ToolPage() {
               {duckDb.tableError && <div role="alert" className="workspace-error">The analysis engine could not load. {duckDb.tableError} {uploadedFile && <button type="button" className="workspace-small-button" onClick={() => void duckDb.loadTable(uploadedFile)}>Retry loading</button>}</div>}
               {csv.data && view === "dashboard" && <section className="board">
                 <header><h1>Dashboard</h1>
+                  <p>{csv.data.fileName} · {pins.length} pinned</p>
+                  {pins.length > 0 && document.fullscreenEnabled && <button className="workspace-small-button" onClick={event => {
+                    if (document.fullscreenElement) void document.exitFullscreen();
+                    else void event.currentTarget.closest("section")?.requestFullscreen();
+                  }}>Toggle fullscreen</button>}
                   <p>{pins.length ? "Snapshots from this session. Changing datasets or refreshing clears them." : "Pin a result from Analysis to compare charts and tables here."}</p>
                   {pins.length > 0 && <button className="workspace-small-button" onClick={() => window.print()}>Print / Save PDF</button>}
                 </header>
                 <div className="board-grid">{pins.map((pin,i) => <article key={pin.id}>
                   <header><h2>{pin.question}</h2>
-                    {i > 0 && <button className="analysis-action" onClick={() => setPins([pin,...pins.filter(x => x !== pin)])}>Move first</button>}
+                    {i > 0 && <button className="analysis-action" onClick={() => movePin(i,-1)}>Move up</button>}
+                    {i+1 < pins.length && <button className="analysis-action" onClick={() => movePin(i,1)}>Move down</button>}
                     <button className="analysis-action" onClick={() => setPins(pins.filter(x => x !== pin))}>Remove</button>
                   </header>
                   <ResultPanel {...pin}/>
