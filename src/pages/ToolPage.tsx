@@ -305,10 +305,10 @@ export function ToolPage() {
                     <ProviderSelector value={ask.provider} onChange={ask.setProvider} disabled={isBusy}/>
                     <DevModeToggle devMode={devMode.devMode} onChange={devMode.setDevMode}/>
                   </div>
-                  {ask.turns.some((t) => t.stage === "done") && <button type="button" onClick={handleExportConversation} className="workspace-small-button flex items-center gap-1.5"><WorkspaceIcon name="download" width={14} height={14}/> Export</button>}
+                  {ask.turns.some((t) => t.stage === "done") && <button type="button" onClick={handleExportConversation} className="workspace-small-button flex items-center gap-1.5"><WorkspaceIcon name="download" width={14} height={14}/> Export chat</button>}
                 </div>
                 <AskBar key={uploadedFile ? `${uploadedFile.name}-${uploadedFile.lastModified}` : "empty"} onAsk={handleAsk} isBusy={isBusy} cooldownUntil={ask.cooldownUntil}/>
-                <div className="workspace-privacy-note flex flex-wrap justify-center gap-x-4 gap-y-1"><label><input type="checkbox" checked={Boolean(ask.shareDataContext)} disabled={isBusy} onChange={e => ask.setShareDataContext(e.target.checked)}/> Share sample values and results with AI</label>{ask.canSaveHistory && <label><input type="checkbox" checked={ask.saveHistory} disabled={isBusy} onChange={e => ask.setSaveHistory(e.target.checked)}/> Save analysis history to account</label>}<span>Files stay local; questions and schema go to AI.</span></div>
+                <div className="workspace-privacy-note flex flex-wrap justify-center gap-x-4 gap-y-1"><label><input type="checkbox" checked={Boolean(ask.shareDataContext)} disabled={isBusy} onChange={e => ask.setShareDataContext(e.target.checked)}/> Share sample values and results with AI</label>{ask.canSaveHistory && <label><input type="checkbox" checked={ask.saveHistory} disabled={isBusy} onChange={e => ask.setSaveHistory(e.target.checked)}/> Save analysis history to account</label>}<span>Files stay local. AI requests include questions and column names.</span>{ask.canSaveHistory && ask.historyStatus && <span role="status">{ask.historyStatus}</span>}</div>
               </div>
             </div>
           )}

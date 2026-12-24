@@ -103,6 +103,18 @@ export function useAskQuestion(csvData: ParsedCsv | null, file: File | null, rel
   const [cache] = useState(createAnswerCache);
   const { user } = useAuth();
   const [shareDataContext, setShareDataContext] = useState(false);
+  const [historyStatus, setHistoryStatus] = useState("");
+  const saveVersion = useRef(0);
+  const persist = useCallback(async (entry: Parameters<typeof saveHistoryEntry>[0]) => {
+    const version = ++saveVersion.current;
+    setHistoryStatus("Saving…");
+    try {
+      await saveHistoryEntry(entry);
+      if (version === saveVersion.current) setHistoryStatus("Saved to history");
+    } catch {
+      if (version === saveVersion.current) setHistoryStatus("Save failed. Export this analysis to keep it.");
+    }
+  }, []);
   const [saveHistory, setSaveHistory] = useState(false);
   useEffect(() => { cache.clear(); }, [cache, shareDataContext]);
 
@@ -236,7 +248,7 @@ export function useAskQuestion(csvData: ParsedCsv | null, file: File | null, rel
                 // Supabase isn't configured — same fail-soft shape as the
                 // summary call right above it.
                 if (user && saveHistory && !run.signal.aborted) {
-                  saveHistoryEntry({
+                  persist({
                     userId: user.id,
                     datasetName: file?.name ?? "unknown dataset",
                     question,
@@ -259,7 +271,7 @@ export function useAskQuestion(csvData: ParsedCsv | null, file: File | null, rel
         if (active.current === run) active.current = null;
       }
     },
-    [csvData, file, turns, provider, cache, user, reload, shareDataContext, saveHistory]
+    [csvData, file, turns, provider, cache, user, reload, shareDataContext, saveHistory, persist]
   );
 
   const ask = useCallback(
@@ -329,7 +341,7 @@ export function useAskQuestion(csvData: ParsedCsv | null, file: File | null, rel
               ? summarizeResultForHistory(cached.result)
               : null;
         if (resultText && user && saveHistory) {
-          void saveHistoryEntry({
+          void persist({
             userId: user.id, datasetName: file.name, question, engine: cached.engine,
             code: cached.sql, resultSummary: resultText, answerSummary: null,
           });
@@ -360,7 +372,7 @@ export function useAskQuestion(csvData: ParsedCsv | null, file: File | null, rel
 
       await executeTurn(newTurn, true, null);
     },
-    [csvData, file, isBusy, turns, cooldownUntil, provider, cache, executeTurn, user, saveHistory]
+    [csvData, file, isBusy, turns, cooldownUntil, provider, cache, executeTurn, user, saveHistory, persist]
   );
 
   // Regenerate: replaces the existing card's contents in place with a fresh
@@ -406,10 +418,12 @@ export function useAskQuestion(csvData: ParsedCsv | null, file: File | null, rel
     setMetrics([]);
     setCooldownUntil(0);
     setShareDataContext(false);
+    saveVersion.current++;
+    setHistoryStatus("");
     setSaveHistory(false);
     resetPythonState();
     cache.clear();
   }, [cache]);
 
-  return { metrics, turns, isBusy, stop, ask, regenerate, reset, cooldownUntil, provider, setProvider, shareDataContext, setShareDataContext, saveHistory, setSaveHistory, canSaveHistory: Boolean(user) };
+  return { historyStatus, metrics, turns, isBusy, stop, ask, regenerate, reset, cooldownUntil, provider, setProvider, shareDataContext, setShareDataContext, saveHistory, setSaveHistory, canSaveHistory: Boolean(user) };
 }

@@ -30,20 +30,35 @@ export function HistoryPage() {
   const userId = user?.id;
   const entries = history && history.owner === userId ? history.entries : [];
   const loading = !!userId && history?.owner !== userId;
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!userId) return;
     let current = true;
+    setFailed(false);
+    setNotice("");
     fetchHistory(userId).then(data => {
       if (current) setHistory({ owner: userId, entries: data });
-    });
+    }).catch(() => { if (current) setFailed(true); });
     return () => { current = false; };
-  }, [userId]);
+  }, [userId, retry]);
 
   async function handleDelete(id: string) {
-    setHistory(prev => prev && { ...prev, entries: prev.entries.filter(e => e.id !== id) });
-    await deleteHistoryEntry(id);
+    setDeleting(id);
+    setNotice("");
+    try {
+      await deleteHistoryEntry(id);
+      setHistory(prev => prev && { ...prev, entries: prev.entries.filter(e => e.id !== id) });
+      setNotice("Entry deleted.");
+    } catch {
+      setNotice("Could not delete this entry. Please try again.");
+    } finally {
+      setDeleting(null);
+    }
   }
 
   function handleNavigate(id: string) {
@@ -60,7 +75,7 @@ export function HistoryPage() {
         <div className="text-center">
           <h1 className="text-2xl font-semibold text-[var(--color-text)]">Your history</h1>
           <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-            Every question you've asked, grouped by dataset
+            Up to 200 recent saved questions, grouped by dataset
           </p>
         </div>
 
@@ -76,16 +91,18 @@ export function HistoryPage() {
           </div>
         )}
 
-        {isAuthConfigured && user && loading && (
+        {isAuthConfigured && user && loading && !failed && (
           <div className="clay p-6 text-center text-sm text-[var(--color-text-muted)]">Loading…</div>
         )}
 
         {isAuthConfigured && user && !loading && entries.length === 0 && (
           <div className="clay p-6 text-center text-sm text-[var(--color-text-muted)]">
-            Nothing here yet — ask a question in the tool and it'll show up here.
+            Enable “Save analysis history to account” in the workspace before asking a question.
           </div>
         )}
 
+        {failed && user && <p role="alert">History could not load. <button className="workspace-small-button" onClick={() => setRetry(n => n+1)}>Retry</button></p>}
+        {notice && <p role="status">{notice}</p>}
         {[...groups.entries()].map(([datasetName, datasetEntries]) => (
           <div key={datasetName} className="flex flex-col gap-3">
             <h2 className="text-sm font-semibold text-[var(--color-text-muted)] px-1">
@@ -117,10 +134,10 @@ export function HistoryPage() {
                       </p>
                     </button>
                     <button
-                      onClick={() => handleDelete(entry.id)}
+                      disabled={!!deleting} onClick={() => handleDelete(entry.id)}
                       className="text-xs text-[var(--color-text-muted)] hover:text-red-500 transition-colors shrink-0"
                     >
-                      Delete
+                      {deleting === entry.id ? "Deleting…" : "Delete"}
                     </button>
                   </div>
 

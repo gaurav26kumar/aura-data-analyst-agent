@@ -60,7 +60,7 @@ export function ResultPanel({ result: source, spec, forceTable, question, pinned
   if(answerMode&&scalar&&!forceTable)return <section className="result-panel result-answer-scalar" aria-label="Analysis result">
     <BigNumberDisplay result={result} displayLabel={friendlyMetric}/>
     {scope&&<p className="result-answer-scope">For {scope}</p>}
-    <div className="result-answer-actions"><button type="button" className="analysis-action" onClick={exportCsv}><WorkspaceIcon name="download" width={14}/> CSV</button>{onPin&&<button className="analysis-action" aria-pressed={pinned} onClick={()=>onPin({result:source,question,spec:null,forceTable:false})}><WorkspaceIcon name="layers" width={15}/>{pinned?"Unpin":"Pin to dashboard"}</button>}</div>
+    <div className="result-answer-actions"><button type="button" className="analysis-action" onClick={exportCsv}><WorkspaceIcon name="download" width={14}/> CSV</button>{onPin&&<button className="analysis-action" title="Pins last until refresh or dataset replacement" aria-pressed={pinned} onClick={()=>onPin({result:source,question,spec:null,forceTable:false})}><WorkspaceIcon name="layers" width={15}/>{pinned?"Unpin":"Pin to dashboard"}</button>}</div>
     {csvError&&<p role="status" className="result-export-status">CSV download failed. Please try again.</p>}
   </section>;
   const content = () => !result.rows.length ? <p className="result-export-status">{source.rows.length?"No matching rows.":"No rows returned for this question."}</p> :
@@ -96,7 +96,7 @@ export function ResultPanel({ result: source, spec, forceTable, question, pinned
           <option value="">Indigo</option><option value="#0d998b">Teal</option><option value="#3885ed">Blue</option><option value="#db687e">Rose</option>
         </select>}
         <button className="analysis-action" onClick={() => { setExpanded(true); dialog.current?.showModal(); }}>Expand</button>
-        {onPin && <button className="analysis-action" aria-pressed={pinned} disabled={!pinned && !result.rows.length}
+        {onPin && <button className="analysis-action" title="Pins last until refresh or dataset replacement" aria-pressed={pinned} disabled={!pinned && !result.rows.length}
           onClick={() => onPin({ result:source, question, distribution:mode, spec:spec && (view === "line" || view === "pie" || view === "bar") ? {...spec,type:view} : spec,
             forceTable:view === "table", filter:search, tone:color })}>
           <WorkspaceIcon name="layers" width={15}/>{pinned ? "Unpin" : "Pin to dashboard"}</button>}
