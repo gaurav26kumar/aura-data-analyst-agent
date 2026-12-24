@@ -62,6 +62,19 @@ export function ToolPage() {
     return () => wide.removeEventListener?.("change", resize);
   }, []);
 
+  useEffect(() => {
+    function focusQuestion(event: KeyboardEvent) {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k" || !csv.data) return;
+      if (document.querySelector("dialog[open]")) return;
+      event.preventDefault();
+      if (compact) setSidebarOpen(false);
+      setView("analysis");
+      requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>(".analysis-composer-input")?.focus());
+    }
+    window.addEventListener("keydown", focusQuestion);
+    return () => window.removeEventListener("keydown", focusQuestion);
+  }, [compact, csv.data]);
+
   const [launchQuestion, setLaunchQuestion] = useState("");
   const pendingQuestion = ask.turns.length === 0 ? launchQuestion : "";
   const startLaunch = useEffectEvent(() => {
@@ -211,6 +224,14 @@ export function ToolPage() {
         {sidebarOpen && !compact && <PanelDivider width={panelWidth} setWidth={setPanelWidth}/>}
         <main inert={compact && sidebarOpen} className="workspace-main">
           <div className="workspace-toolbar">
+            {compact && csv.data && <select className="mobile-views" aria-label="Switch view" value={view}
+              onChange={event => setView(event.target.value as typeof view)}>
+              <option value="analysis">Ask</option>
+              <option value="preview">Explore data</option>
+              <option value="studio">Prepare &amp; analyze</option>
+              <option value="lab">Combine datasets</option>
+              <option value="dashboard">Dashboard ({pins.length})</option>
+            </select>}
             <div className="flex items-center gap-1 min-w-0" role="group" aria-label="Workspace view">
               <button aria-pressed={view === "analysis"} className="workspace-tab" onClick={() => setView("analysis")}><WorkspaceIcon name="chat" width={16}/><span>Ask</span></button>
               <button aria-pressed={view === "preview"} className="workspace-tab" disabled={!csv.data} onClick={() => setView("preview")}><WorkspaceIcon name="table" width={16}/><span>Explore data</span></button>

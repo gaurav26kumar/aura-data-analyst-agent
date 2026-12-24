@@ -18,6 +18,7 @@ export function WorkspaceHeader({ onToggle, sidebarExpanded }: Props) {
       <span className="text-[var(--color-border)] hidden sm:inline">/</span>
       <p className="text-sm text-[var(--color-text-muted)] truncate">Workspace</p>
       <div className="flex-1"/>
+      <kbd className="ask-shortcut">Focus question · Ctrl / ⌘ K</kbd>
       <Link to="/" className="workspace-icon-button shrink-0" aria-label="Home" title="Home"><WorkspaceIcon name="home"/></Link>
       {isAuthConfigured && !loading && (user ? (
         <><Link to="/history" className="workspace-icon-button shrink-0" aria-label="Saved history" title="Saved history"><WorkspaceIcon name="history"/></Link><button onClick={signOut} className="workspace-small-button whitespace-nowrap">Sign out</button></>

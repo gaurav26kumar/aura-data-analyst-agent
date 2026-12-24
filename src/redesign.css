@@ -111,3 +111,8 @@ dialog.proof-drawer {margin:0 0 0 auto;height:100dvh;max-height:100dvh;border-ra
 .aura-faq details {border-top:1px solid var(--rule);padding:20px 0}
 .aura-faq summary {cursor:pointer;font-weight:560}
 .aura-faq p {color:var(--color-text-muted);line-height:1.65;margin-top:14px}
+.mobile-views {width:100%;background:var(--color-surface);border:1px solid var(--rule);padding:9px;border-radius:9px;font-weight:550}
+.workspace-toolbar:has(.mobile-views) > [role=group] {display:none}
+.ask-shortcut {color:var(--color-text-muted);font-family:inherit;font-size:12px}
+.workspace-shell[data-loaded=false] .ask-shortcut {display:none}
+@media(max-width:1023px){.ask-shortcut{display:none}}
