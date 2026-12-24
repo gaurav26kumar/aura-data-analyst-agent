@@ -25,7 +25,7 @@ const STAGE_LABELS: Record<AskStage, string> = {
   validating: "Checking the code is safe to run…",
   "loading-python": "Starting the Python engine (first time only, ~10-20s)…",
   "computing-stats": "Computing real statistics about your data…",
-  "running-query": "Running it…",
+  "running-query": "Calculating results…",
   verifying: "Independently checking the result…",
   done: "",
   error: "",
@@ -186,7 +186,7 @@ export function AnswerCard({
           </details>}
           {isBusy && <div className="analysis-execution" role="status" aria-live="polite">
             <span className="analysis-execution-orb" aria-hidden="true"><WorkspaceIcon name={stage === "validating" ? "shield" : stage === "running-query" || stage === "loading-python" ? "cpu" : stage === "computing-stats" ? "bar" : "spark"} width={22} height={22}/></span>
-            <div className="min-w-0"><p className="analysis-stage-text" key={stage}>{devMode ? STAGE_LABELS[stage] : "Analyzing your data…"}</p><div className="analysis-indeterminate" aria-hidden="true"><span/></div></div>
+            <div className="min-w-0"><p className="analysis-stage-text" key={stage}>{STAGE_LABELS[stage]}</p><div className="analysis-indeterminate" aria-hidden="true"><span/></div></div>
           </div>}
 
           {error && <div className="analysis-error" role="alert"><WorkspaceIcon name="warning" width={20} height={20}/><div className="min-w-0"><p className="font-medium text-sm">Analysis could not complete</p><p className="text-sm mt-1 break-words">{error}</p></div></div>}

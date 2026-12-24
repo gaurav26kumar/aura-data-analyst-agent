@@ -116,3 +116,4 @@ dialog.proof-drawer {margin:0 0 0 auto;height:100dvh;max-height:100dvh;border-ra
 .ask-shortcut {color:var(--color-text-muted);font-family:inherit;font-size:12px}
 .workspace-shell[data-loaded=false] .ask-shortcut {display:none}
 @media(max-width:1023px){.ask-shortcut{display:none}}
+.workspace-shell .analysis-composer-input {resize:none;padding-right:74px}

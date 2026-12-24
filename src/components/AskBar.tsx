@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useCooldown } from "../hooks/useCooldown";
 import { WorkspaceIcon } from "./WorkspaceIcon";
 
@@ -11,6 +11,13 @@ interface AskBarProps {
 export function AskBar({ onAsk, isBusy, cooldownUntil = 0 }: AskBarProps) {
   const [value, setValue] = useState("");
   const { cooling, remaining } = useCooldown(cooldownUntil);
+  const field = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const input = field.current;
+    if (!input) return;
+    input.style.height = "auto";
+    input.style.height = Math.min(136, input.scrollHeight + 2) + "px";
+  }, [value]);
   const canSend = Boolean(value.trim()) && !isBusy && !cooling;
 
   function submit() {
@@ -22,7 +29,7 @@ export function AskBar({ onAsk, isBusy, cooldownUntil = 0 }: AskBarProps) {
   return (
     <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="analysis-composer-form">
       <textarea
-        maxLength={2000}
+        ref={field} maxLength={2000}
         rows={1}
         aria-label="Ask a question about your data"
         value={value}
@@ -38,6 +45,7 @@ export function AskBar({ onAsk, isBusy, cooldownUntil = 0 }: AskBarProps) {
       />
       <div className="analysis-composer-bottom">
         <span className="text-xs text-[var(--color-text-muted)]" aria-live="polite">{isBusy ? "Analysis in progress" : cooling ? `Available in ${remaining}s` : <><span className="hidden sm:inline">Shift + Enter for a new line</span><span className="sm:hidden">Ask about your data</span></>}</span>
+        {cooling && !isBusy && <small aria-hidden="true">{remaining}s</small>}
         <button type="submit" disabled={!canSend} className="analysis-send" aria-label="Send question" title="Send question">
           {isBusy ? <span className="analysis-spinner" aria-hidden="true"/> : <WorkspaceIcon name="send" width={20} height={20}/>}
         </button>
