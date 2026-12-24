@@ -9,7 +9,7 @@ Compare sample sales totals, spreadsheet imports, card controls, provenance, sav
 - Passed lint and production build. The Pyodide package emits browser compatibility notices during bundling.
 - Passed 399 tests across 48 files. History error checks use a mocked Supabase client.
 - Matched all baseline offline benchmark counts.
-- Passed Chromium responsive checks at 390, 768 and 1440 pixels. The redesign test checks the North total of 361,540.22, evidence, keyboard focus and retained Studio output at mobile and desktop sizes.
+- Passed Chromium responsive checks at 390, 768 and 1440 pixels. The redesign test checks the North total of 361,540.22, evidence, empty search recovery, sorting, pagination, keyboard focus and retained Studio output at mobile and desktop sizes.
 - Passed advanced, relational, graph, plan and memory browser checks. These runs serve the packaged DuckDB binaries locally and block or mock inference requests.
 - The SQL limit message indicates when exactly 5,000 rows were returned. It does not assume that additional rows exist.
 - Live model replies, authenticated history, Safari and physical-device testing remain unverified.
