@@ -102,6 +102,7 @@ export function AnswerCard({
     stage === "computing-stats" ||
     stage === "running-query" || stage === "verifying";
 
+  const [showEvidence, setShowEvidence] = useState(false);
   const proof = useRef<HTMLDialogElement>(null);
   const rawChartSpec = useMemo(() => {
     const spec = result ? chooseChartType(result) : null;
@@ -155,10 +156,10 @@ export function AnswerCard({
             </div>
             {devMode && stage === "done" && <span className="analysis-complete"><WorkspaceIcon name="check" width={13} height={13}/> Complete</span>}
             {!devMode && result && data && stage === "done" && <>
-              <button className="proof-button" onClick={() => proof.current?.showModal()}>
+              <button className="proof-button" onClick={() => {setShowEvidence(true); proof.current?.showModal();}}>
                 {turn.verification?.status === "verified" && <span>✓ Calculation checked</span>} View calculation
               </button>
-              <dialog ref={proof} className="proof-drawer" aria-label="Calculation details">
+              <dialog onClose={() => setShowEvidence(false)} ref={proof} className="proof-drawer" aria-label="Calculation details">
                 <button onClick={() => proof.current?.close()}>Close</button>
                 <h2>{planMetricLabel(turn.plan) ?? "Calculation details"}</h2>
                 <p>{data.fileName} · {data.totalRows.toLocaleString()} rows</p>
@@ -166,6 +167,8 @@ export function AnswerCard({
                 {planScope(turn.plan) && <p>Filters · {planScope(turn.plan)}</p>}
                 <p>{turn.verification?.detail}</p>
                 {turn.verification?.status === "verified" && <p>The check confirms the arithmetic. Review the grouping and filters against your question.</p>}
+                {turn.trace?.length ? <p>Elapsed time · {turn.trace.at(-1)?.elapsed} ms</p> : null}
+                {showEvidence && <EvidencePanel data={data} turn={turn}/>}
                 {turn.sql && <pre>{turn.sql}</pre>}
                 {turn.workflow?.evidence.map(step => <p key={step.id}>{step.question}</p>)}
                 

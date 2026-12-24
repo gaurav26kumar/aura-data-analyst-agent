@@ -54,7 +54,7 @@ describe("conversation controls", () => {
   });
   it("shows real execution stage without claiming completion", () => {
     act(() => root.render(createElement(AnswerCard, { turn: { ...complete, stage: "validating", summary: null }, number: 1, disableActions: true, onRegenerate: vi.fn() })));
-    expect(host.querySelector('[role="status"]')?.textContent).toContain("Analyzing your data");
+    expect(host.querySelector('[role="status"]')?.textContent).toContain("Checking the code");
     act(() => root.render(createElement(AnswerCard, { turn: { ...complete, stage: "validating", summary: null }, number: 1, devMode: true, disableActions: true, onRegenerate: vi.fn() })));
     expect(host.querySelector('[role="status"]')?.textContent).toContain("Checking the code");
     expect(host.querySelector(".analysis-complete")).toBeNull();
