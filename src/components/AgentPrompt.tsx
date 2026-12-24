@@ -45,13 +45,13 @@ export function AgentPrompt({ open }: { open: () => void }) {
       onDragOver={e => { e.preventDefault(); setDrag(true); }}
       onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrag(false); }}
       onDrop={e => { e.preventDefault(); setDrag(false); attach(e.dataTransfer.files[0]); }}>
-      <textarea rows={2} ref={question} value={draft} disabled={busy} aria-label="Ask a question about your data"
+      <textarea rows={2} maxLength={2000} ref={question} value={draft} disabled={busy} aria-label="Ask a question about your data"
         placeholder={drag ? "Drop your dataset here" : "Ask a question about your data…"}
         onChange={e => setDraft(e.target.value)}
         onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void launch(); } }}/>
       <div className="start-actions">
         <input ref={input} hidden type="file" accept=".csv,.xlsx,.xls,.json" onChange={e => { attach(e.target.files?.[0]); e.target.value = ""; }}/>
-        <button type="button" disabled={busy} className="attach" title="Attach CSV, Excel or JSON" aria-label="Attach a dataset" onClick={() => input.current?.click()}><WorkspaceIcon name="clip"/><span>Attach file</span></button>
+        <button type="button" disabled={busy} className="attach" title="Attach CSV, Excel or JSON" aria-label="Attach a dataset" onClick={() => input.current?.click()}><WorkspaceIcon name="clip"/><span>Upload a file</span></button>
         <span className="source-chip"><WorkspaceIcon name="table" width={15}/><span title={file?.name}>{file?.name ?? "Sample sales data"}</span>
           {file && <button disabled={busy} type="button" aria-label="Remove file and use sample data" onClick={() => {setFile(null);setError("");}}><WorkspaceIcon name="close" width={14}/></button>}
         </span>
@@ -61,7 +61,7 @@ export function AgentPrompt({ open }: { open: () => void }) {
       </div>
     </form>
     {error && <div role="alert" className="start-error">{error} <button type="button" onClick={() => setError("")}>Dismiss</button></div>}
-    {file ? <p className="file-context">Your file is processed locally. AI requests can include column names, sample rows and results.</p> :
+    {file ? <p className="file-context">Your file is processed locally. AI requests can include column names, and questions. Sharing samples and results is optional.</p> :
       <div className="prompt-examples">{examples.map(([icon,label,text]) => <button key={label} disabled={busy} type="button" onClick={() => { setDraft(text); question.current?.focus(); }}><WorkspaceIcon name={icon} width={16} height={16}/>{label}</button>)}</div>}
   </div>;
 }

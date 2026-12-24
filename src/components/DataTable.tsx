@@ -26,7 +26,7 @@ export function DataTable({ data, onReset, previewRowCount = 50, expanded = fals
         <div>
           <h2 className="font-semibold text-[var(--color-text)] break-all">{data.fileName}</h2>
           <p className="text-sm text-[var(--color-text-muted)]">
-            {data.totalRows.toLocaleString("en-US")} rows · {data.columns.length} columns
+            Showing {previewRows.length} of {data.totalRows.toLocaleString("en-US")} rows · {data.columns.length} columns
           </p>
         </div>
         <button

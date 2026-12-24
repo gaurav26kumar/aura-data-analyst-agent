@@ -26,7 +26,8 @@ export function RelationalWorkspace({data,busy,demo=false,devMode=false}:{data:P
     try{
       if(sources.length+files.length>5)throw Error("Keep at most five datasets in this session.");
       if(Array.from(files).reduce((n,f)=>n+f.size,0)>25*1024*1024)throw Error("Uploads exceed the 25 MB batch limit.");
-      const parsed=await Promise.all(Array.from(files).map(parseDataFile));
+      const parsed: ParsedCsv[] = [];
+      for (const file of Array.from(files)) parsed.push(await parseDataFile(file));
       const next=[...sources,...parsed];
       if(next.reduce((n,d)=>n+d.rows.length*d.columns.length,0)>2_000_000)throw Error("Session exceeds two million cells.");
       const size=next.reduce((n,d)=>n+createEngineFile(d,new File([],d.fileName)).size,0);

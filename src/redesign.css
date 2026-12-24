@@ -19,3 +19,24 @@ body :focus-visible { outline:3px solid var(--violet); outline-offset:3px; }
 .breakdown + .sales-row i {background:#83ead0}
 .run-example {margin-top:14px;background:white;color:#252345;border-radius:12px;padding:13px;width:100%;font-size:14px;font-weight:650}
 .run-example:hover {background:#dbfdf3}
+.flagship-home,.workspace-shell,.agent-history {background:var(--paper);color:var(--ink)}
+.landing-main>.launch-grid {display:grid;grid-template-columns:1.08fr 1fr;align-items:center;gap:6%;padding-block:clamp(50px,9vh,110px)}
+.launch-grid h1 {font-size:clamp(46px,5.5vw,80px);font-weight:620;line-height:1.02;letter-spacing:-.069em;color:var(--ink)}
+.launch-grid em {font-family:Georgia,serif;color:var(--violet);font-weight:400}
+.launch-grid>div>p {margin:24px 0 30px;font-size:17px;line-height:1.6;max-width:445px;color:var(--color-text-muted)}
+.launch-grid .start-area {margin:0;width:100%}
+.launch-grid .prompt-examples {justify-content:start}
+.launch-grid .start-form {border:1px solid var(--rule);border-radius:18px;box-shadow:0 10px 36px -20px #39356760}
+.launch-grid .start-submit,.landing-nav .landing-nav-cta {background:#5141cf;color:white}
+@media(max-width:900px){
+ .landing-main>.launch-grid {grid-template-columns:1fr;gap:32px;max-width:590px;padding-block:38px}
+ .launch-grid>div>p {font-size:15px;margin:16px 0}
+ .launch-grid .attach span {display:inline}
+}
+.sheet-choice,.proof-drawer {background:var(--color-surface);color:var(--ink);padding:24px;border:1px solid var(--rule);border-radius:20px;margin:auto;width:min(420px,94vw)}
+.sheet-choice select {display:block;width:100%;margin:18px 0;padding:12px;border:1px solid var(--rule);background:var(--paper)}
+.sheet-choice button,.proof-drawer button {padding:10px 14px;color:var(--violet)}
+.sheet-choice button:last-child {background:#5141cf;color:white;border-radius:8px}
+dialog::backdrop {background:#12132d77;backdrop-filter:blur(4px)}
+.workspace-welcome.upload-welcome {background:var(--color-surface);border:1px solid var(--rule);padding:clamp(16px,4vw,42px);border-radius:22px;margin:auto}
+.upload-welcome .upload-zone {background:var(--paper);border:1px dashed var(--violet)}

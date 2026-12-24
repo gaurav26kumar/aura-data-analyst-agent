@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { SalesPreview } from "./SalesPreview";
 import { AdvancedShowcase } from "./AdvancedShowcase";
 import { AgentPrompt } from "./AgentPrompt";
-import { SignalWave } from "./SignalWave";
+
 import { FeatureHighlights } from "./FeatureHighlights";
 import { ArchitectureVisual } from "./ArchitectureVisual";
 import { TechStackBadges } from "./TechStackBadges";
@@ -12,25 +12,18 @@ import { WorkspaceIcon } from "./WorkspaceIcon";
 interface LandingProps { onTryDemo: () => void; }
 
 export function Landing({ onTryDemo }: LandingProps) {
-  const [activeView, setActiveView] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const phrases = ["See the proof.", "Find the signal.", "Find answers."];
   return (
     <main className="landing-main">
-      <section className="agent-hero">
-        <SignalWave paused={paused}/>
-        <div className="agent-intro hero-enter">
-          <h1><span className="sr-only">Ask your data. See the proof.</span>
-            <span aria-hidden="true">Ask your data. </span>
-            <span aria-hidden="true" className="agent-phrase"><span key={activeView} className="hero-headline-phrase is-active">{phrases[activeView]}</span></span>
-          </h1>
-          <p>Turn a spreadsheet into charts and answers you can verify. <br/>Your AI analyst runs SQL and Python in your browser.</p>
+      <section className="launch-grid">
+        <div>
+          <h1>Ask your data. <br/><em>See the proof.</em></h1>
+          <p>Explore a spreadsheet in plain English. Check the numbers behind each chart and share your findings.</p>
           <AgentPrompt open={onTryDemo}/>
         </div>
-        <button className="wave-pause" aria-label={paused ? "Play background animation" : "Pause background animation"} onClick={() => setPaused(!paused)}><WorkspaceIcon name={paused ? "play" : "pause"} width={16}/></button>
+        <SalesPreview open={onTryDemo}/>
       </section>
       <AdvancedShowcase open={onTryDemo}/>
-      <section id="demo" aria-label="Interactive example"><TerminalDemo onViewChange={setActiveView}/></section>
+      <section id="demo" aria-label="Interactive example"><TerminalDemo/></section>
       <section id="features" className="landing-section">
         <Reveal><div className="landing-section-heading"><h2>Look inside <span>the analysis.</span></h2></div></Reveal>
         <FeatureHighlights/>

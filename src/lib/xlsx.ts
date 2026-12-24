@@ -18,7 +18,7 @@ export function assertIsXlsxFile(file: File): void {
   }
 }
 
-export async function parseXlsxFile(file: File): Promise<ParsedCsv> {
+export async function parseXlsxFile(file: File, choose?: (file: string, names: string[]) => Promise<string>): Promise<ParsedCsv> {
   assertIsXlsxFile(file);
 
   let workbook: XLSX.WorkBook;
@@ -35,7 +35,10 @@ export async function parseXlsxFile(file: File): Promise<ParsedCsv> {
     throw new CsvValidationError(`"${file.name}" doesn't contain any sheets.`);
   }
 
-  const sheetName = workbook.SheetNames[0];
+  const sheetName = choose && workbook.SheetNames.length > 1
+    ? await choose(file.name, workbook.SheetNames)
+    : workbook.SheetNames[0];
+  if (!sheetName) throw new CsvValidationError("Worksheet selection cancelled.");
   const sheet = workbook.Sheets[sheetName];
 
   // Preserve stored numeric precision rather than formatted display text.
@@ -70,7 +73,7 @@ export async function parseXlsxFile(file: File): Promise<ParsedCsv> {
   const extraWarnings: string[] = [];
   if (workbook.SheetNames.length > 1) {
     extraWarnings.push(
-      `This file has ${workbook.SheetNames.length} sheets — only "${sheetName}" (the first one) was loaded.`
+      `This file has ${workbook.SheetNames.length} sheets — loaded "${sheetName}".`
     );
   }
 

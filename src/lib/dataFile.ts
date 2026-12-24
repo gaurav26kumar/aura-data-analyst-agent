@@ -23,7 +23,8 @@ export async function parseDataFile(file: File): Promise<ParsedCsv> {
   if (lower.endsWith(".csv")) return parseCsvFile(file);
   if (lower.endsWith(".xlsx") || lower.endsWith(".xls")) {
     const { parseXlsxFile } = await import("./xlsx");
-    return parseXlsxFile(file);
+    const { selectSheet } = await import("./selectSheet");
+    return parseXlsxFile(file, selectSheet);
   }
   if (lower.endsWith(".json")) return parseJsonFile(file);
 
