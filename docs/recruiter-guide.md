@@ -1,8 +1,8 @@
 # Recruiter demonstration & engineering interview guide
 
-**Project:** AI Data Analyst Agent · Saurabh Raj Shekhar · NSUT CSDS
+**Project:** Aura · Gaurav Kumar · NSUT CSE
 
-[Try the public application](https://ai-data-analyst-agent-one.vercel.app/) · [Source](https://github.com/Zephyrex21/ai-data-analyst-agent)
+[Try the public application](https://ai-data-analyst-redesign.vercel.app/) · [Source](https://github.com/gaurav26kumar/ai-data-analyst-redesign)
 
 ## Resume bullet
 

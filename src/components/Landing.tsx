@@ -1,3 +1,4 @@
+import { AuraField } from "./AuraField";
 import { useState } from "react";
 import { SalesPreview } from "./SalesPreview";
 import { AdvancedShowcase } from "./AdvancedShowcase";
@@ -17,6 +18,7 @@ export function Landing({ onTryDemo }: LandingProps) {
   return (
     <main className="landing-main">
       <section className="launch-grid">
+        <AuraField/>
         <div>
           <h1 aria-label="Ask your data. See the proof.">Ask your data. <br/><em className="hero-headline-phrase is-active">{["See the proof.", "Find the signal.", "Find answers."][view]}</em></h1>
           <p>Explore a spreadsheet in plain English. Check the numbers behind each chart and share your findings.</p>

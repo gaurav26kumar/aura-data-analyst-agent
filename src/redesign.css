@@ -122,3 +122,24 @@ dialog.proof-drawer {margin:0 0 0 auto;height:100dvh;max-height:100dvh;border-ra
 .explore-controls button:disabled {opacity:.48}
 .dataset-preview td:has(.italic) {background:color-mix(in srgb,#edb333 15%,transparent)}
 .board:fullscreen {background:var(--paper);overflow:auto;padding:3vw;color:var(--ink)}
+
+.launch-grid { position:relative; isolation:isolate }
+.aura-field {
+  position:absolute; pointer-events:none; z-index:-1; width:100vw; height:108%; left:50%; top:0;
+  transform:translateX(-50%);
+  background:radial-gradient(ellipse at 95% 22%,#38e9ef40,transparent 37%),
+    radial-gradient(ellipse at 63% 17%,#9758ff30,transparent 43%),
+    radial-gradient(ellipse at 3% 75%,#7061ff36,transparent 39%);
+  mask-image:linear-gradient(black 84%, transparent), radial-gradient(ellipse 44% 41% at 32% 43%,#0001 36%,black 92%);
+  mask-composite:intersect;
+}
+.aura-motion {
+  position:absolute; bottom:0; right:0; display:grid; place-items:center; width:36px; height:36px;
+  border-radius:50%; border:1px solid var(--rule); background:var(--paper); color:var(--violet);
+}
+.aura-motion:hover {color:white; background:#5141cf}
+@media(max-width:900px){
+  .aura-motion {top:3px;right:0; width:32px; height:32px}
+  .aura-field {opacity:.65;mask-image:linear-gradient(black 0%,#0002 12%,#0003 27%,black 46%,black 88%,transparent)}
+}
+@media(prefers-reduced-motion:reduce){.aura-motion{display:none}}

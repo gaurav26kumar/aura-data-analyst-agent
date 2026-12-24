@@ -4,7 +4,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { useAuth } from "../contexts/AuthContext";
 import { isAuthConfigured } from "../lib/supabase";
 
-const GITHUB_URL = "https://github.com/Zephyrex21/ai-data-analyst-agent";
+const GITHUB_URL = "https://github.com/gaurav26kumar/ai-data-analyst-redesign";
 
 interface NavbarProps {
   onNavigate: (id: string) => void;

@@ -18,7 +18,7 @@
 
 ## Overview
 
-Aura builds on [Saurabh’s MIT-licensed project](https://github.com/Zephyrex21/ai-data-analyst-agent). Try the example, open the calculation details, then switch to **Explore data** to search and sort records. Press Ctrl+K or Cmd+K to return to the question box. See [verification notes](VERIFICATION.md) for local checks and hosted service requirements.
+Try the example, open the calculation details, then switch to **Explore data** to search and sort records. Press Ctrl+K or Cmd+K to return to the question box. See [verification notes](VERIFICATION.md) for local checks and hosted service requirements.
 
 Upload CSV, Excel or JSON data, ask questions in plain English, and explore the results as charts, tables and statistical summaries. Rather than relying on a language model to invent an answer from a sample, the agent turns supported questions into structured analytical plans, validates them against the schema, compiles them to SQL and independently cross-checks the result. More complex questions use validated SQL or Python, executed locally in the browser.
 
@@ -358,10 +358,8 @@ See [benchmark methodology and published results](docs/benchmark.md) for scope a
 - [Engineering journal](ENGINEERING_JOURNAL.md)
 - [Evaluation set](eval-set.md)
 
-## Author
+## Maintainer
 
-**Saurabh Raj Shekhar** — CSDS undergraduate, NSUT
-
-[GitHub](https://github.com/Zephyrex21) · [Portfolio](https://saurabhraj.is-a.dev/) · [LinkedIn](https://www.linkedin.com/in/saurabh-raj-shekhar/)
+[Gaurav Kumar](https://github.com/gaurav26kumar/ai-data-analyst-redesign) · CSE, NSUT
 
 Released under the [MIT License](LICENSE).

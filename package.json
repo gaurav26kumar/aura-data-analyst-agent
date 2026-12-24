@@ -13,7 +13,7 @@
     "ai-agent",
     "csv"
   ],
-  "author": "Saurabh",
+  "maintainers": ["Gaurav Kumar"],
   "license": "MIT",
   "repository": {
     "type": "git",
