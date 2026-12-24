@@ -117,3 +117,7 @@ dialog.proof-drawer {margin:0 0 0 auto;height:100dvh;max-height:100dvh;border-ra
 .workspace-shell[data-loaded=false] .ask-shortcut {display:none}
 @media(max-width:1023px){.ask-shortcut{display:none}}
 .workspace-shell .analysis-composer-input {resize:none;padding-right:74px}
+.explore-controls {display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0;font-size:13px}
+.explore-controls input[type=search] {background:var(--color-surface);border:1px solid var(--rule);border-radius:10px;padding:10px 14px;min-width:0;flex:1}
+.explore-controls button:disabled {opacity:.48}
+.dataset-preview td:has(.italic) {background:color-mix(in srgb,#edb333 15%,transparent)}
