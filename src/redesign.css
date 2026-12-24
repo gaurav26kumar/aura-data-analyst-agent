@@ -106,3 +106,8 @@ dialog.proof-drawer {margin:0 0 0 auto;height:100dvh;max-height:100dvh;border-ra
  .sales-row i {animation:grow-sales .45s ease-out;transform-origin:left}
  @keyframes grow-sales {from{transform:scaleX(0)}to{transform:scaleX(1)}}
 }
+.landing-main .aura-faq {max-width:800px}
+.aura-faq h2 {font-size:clamp(30px,4vw,50px);letter-spacing:-.05em;font-weight:600;margin-bottom:24px}
+.aura-faq details {border-top:1px solid var(--rule);padding:20px 0}
+.aura-faq summary {cursor:pointer;font-weight:560}
+.aura-faq p {color:var(--color-text-muted);line-height:1.65;margin-top:14px}
