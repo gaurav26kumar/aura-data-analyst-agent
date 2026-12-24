@@ -42,7 +42,7 @@ export function downloadResultAsCsv(result: QueryResult, questionForFilename: st
 
   const link = document.createElement("a");
   link.href = url;
-  link.download = `${slugifyForFilename(questionForFilename)}.csv`;
+  link.download = `${slugifyForFilename(questionForFilename)}${result.truncated || result.atRowLimit ? "-limited-5000" : ""}.csv`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

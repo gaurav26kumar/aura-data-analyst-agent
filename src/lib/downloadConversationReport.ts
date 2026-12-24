@@ -50,6 +50,7 @@ ${turn.summary}`);
 ### Data summary
 
 ${turn.statsSummary}`);
+  if (turn.result?.atRowLimit) lines.push("SQL reached the 5,000-row limit. More rows may exist.");
   if(turn.result?.truncated) lines.push("\nResult limited to the first 5,000 rows.");
   if(!includeDiagnostics&&turn.result&&turn.verification?.status==="not_checked") lines.push("\nThis calculation has not been independently cross-checked.");
   if (includeDiagnostics && turn.memory) lines.push(`\nContext: turn #${turn.memory.sourceTurnId} — ${turn.memory.sourceQuestion}; filters retained.`);

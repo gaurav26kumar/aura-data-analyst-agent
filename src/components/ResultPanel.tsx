@@ -76,6 +76,7 @@ export function ResultPanel({ result: source, spec, forceTable, question, pinned
       {isSingleScalar(result) && !answerMode && <BigNumberDisplay result={result} displayLabel={answerMode?friendlyMetric:undefined}/>}
       {answerMode && scope && <p className="result-answer-scope">For {scope}</p>}
       {finding&&<p className="result-answer-finding"><strong>Key finding</strong><span>{finding}</span></p>}
+      {source.atRowLimit && <p role="status" className="analysis-result-notice">SQL reached the 5,000-row limit. More rows may exist. Exports cover the returned rows only.</p>}
       <div className="result-panel-header">
         <span className="result-panel-title">{answerMode&&spec? (metricLabel??readableLabel(spec.valueKey))+" by "+readableLabel(spec.labelKey).toLowerCase():"Results"} <small>{result.rows.length.toLocaleString("en-US")} {result.rows.length === 1 ? "row" : "rows"}</small></span>
         {spec && <div className="result-view-switch" role="group" aria-label="Result view">{MODES.map(mode => <button key={mode.type} type="button" aria-pressed={view === mode.type} disabled={mode.type === "pie" && !pieAllowed} title={mode.type === "pie" && !pieAllowed ? "Donut charts require 2–6 unique categories with nonnegative values and a positive total" : mode.label} onClick={() => { setMode(undefined); setSelection(mode.type); setExportError(false); }}><WorkspaceIcon name={mode.icon} width={15} height={15}/><span>{mode.label}</span></button>)}</div>}

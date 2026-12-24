@@ -35,6 +35,8 @@ export function ToolPage() {
   const [isSampleData, setIsSampleData] = useState(false);
   const [panelWidth,setPanelWidth] = useState(280);
   const [sidebarOpen, setSidebarOpen] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
+  const [compact, setCompact] = useState(() => !window.matchMedia("(min-width: 1024px)").matches);
+  const sidebar = useRef<HTMLElement>(null);
   const [pins, setPins] = useState<Snapshot[]>([]);
   const studioPin = useRef(-1);
   const [studioAdvanced,setStudioAdvanced] = useState(false);
@@ -52,7 +54,10 @@ export function ToolPage() {
 
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 1024px)");
-    const resize = (event: MediaQueryListEvent) => setSidebarOpen(event.matches);
+    const resize = (event: MediaQueryListEvent) => {
+      setCompact(!event.matches);
+      setSidebarOpen(event.matches);
+    };
     wide.addEventListener?.("change", resize);
     return () => wide.removeEventListener?.("change", resize);
   }, []);
@@ -161,13 +166,18 @@ export function ToolPage() {
   }, [view, jumpTarget]);
 
   useEffect(() => {
-    if (!sidebarOpen) return;
+    if (!sidebarOpen || !compact) return;
+    const toggle = document.querySelector<HTMLElement>('[aria-controls="workspace-dataset-sidebar"]');
+    sidebar.current?.focus();
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key === "Escape" && !window.matchMedia("(min-width: 1024px)").matches) setSidebarOpen(false);
     }
     window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [sidebarOpen]);
+    return () => {
+      window.removeEventListener("keydown", closeOnEscape);
+      toggle?.focus();
+    };
+  }, [sidebarOpen, compact]);
 
   function handleAsk(question: string) {
     setJumpTarget(null);
@@ -189,22 +199,23 @@ export function ToolPage() {
 
   return (
     <div className="workspace-shell workspace-route-enter" data-loaded={Boolean(csv.data)} data-sidebar={sidebarOpen ? "open" : "closed"}>
-      <WorkspaceHeader onToggle={() => setSidebarOpen((open) => !open)} sidebarExpanded={sidebarOpen}/>
+      <div inert={compact && sidebarOpen}><WorkspaceHeader onToggle={() => setSidebarOpen((open) => !open)} sidebarExpanded={sidebarOpen}/></div>
       <div className="workspace-body" style={{"--panel-width":panelWidth+"px"} as CSSProperties}>
-        {sidebarOpen && <button className="workspace-backdrop" aria-label="Close sidebar" onClick={() => setSidebarOpen(false)}/>}
+        {sidebarOpen && <button tabIndex={-1} className="workspace-backdrop" aria-label="Close sidebar" onClick={() => setSidebarOpen(false)}/>}
         {sidebarOpen && (
-          <aside id="workspace-dataset-sidebar" className="workspace-sidebar" aria-label="Dataset navigation">
+          <aside ref={sidebar} tabIndex={-1} role={compact ? "dialog" : undefined} aria-modal={compact || undefined} id="workspace-dataset-sidebar" className="workspace-sidebar" aria-label="Dataset navigation">
+            {compact && <button className="workspace-small-button m-3" onClick={() => setSidebarOpen(false)}>Close panel</button>}
             <WorkspaceSidebar key={uploadedFile ? `${uploadedFile.name}-${uploadedFile.lastModified}` : "empty"} data={csv.data} turns={ask.turns} isSample={isSampleData} onReset={handleReset} onPreview={() => { setView("preview"); if (!window.matchMedia("(min-width: 1024px)").matches) setSidebarOpen(false); }} onJump={handleJump} busy={resetDisabled}/>
           </aside>
         )}
-        {sidebarOpen && <PanelDivider width={panelWidth} setWidth={setPanelWidth}/>}
-        <main className="workspace-main">
+        {sidebarOpen && !compact && <PanelDivider width={panelWidth} setWidth={setPanelWidth}/>}
+        <main inert={compact && sidebarOpen} className="workspace-main">
           <div className="workspace-toolbar">
             <div className="flex items-center gap-1 min-w-0" role="group" aria-label="Workspace view">
-              <button aria-pressed={view === "analysis"} className="workspace-tab" onClick={() => setView("analysis")}><WorkspaceIcon name="chat" width={16}/><span>Analysis</span></button>
-              <button aria-pressed={view === "preview"} className="workspace-tab" disabled={!csv.data} onClick={() => setView("preview")}><WorkspaceIcon name="table" width={16}/><span>Data preview</span></button>
-              {csv.data && <button aria-pressed={view === "studio"} className="workspace-tab" onClick={() => setView("studio")}><WorkspaceIcon name="table" width={16}/><span>Data Studio</span></button>}
-              {csv.data && <button aria-pressed={view === "lab"} className="workspace-tab" onClick={() => setView("lab")}><WorkspaceIcon name="layers" width={16}/><span>Analysis Lab</span></button>}
+              <button aria-pressed={view === "analysis"} className="workspace-tab" onClick={() => setView("analysis")}><WorkspaceIcon name="chat" width={16}/><span>Ask</span></button>
+              <button aria-pressed={view === "preview"} className="workspace-tab" disabled={!csv.data} onClick={() => setView("preview")}><WorkspaceIcon name="table" width={16}/><span>Explore data</span></button>
+              {csv.data && <button aria-pressed={view === "studio"} className="workspace-tab" onClick={() => setView("studio")}><WorkspaceIcon name="table" width={16}/><span>Prepare &amp; analyze</span></button>}
+              {csv.data && <button aria-pressed={view === "lab"} className="workspace-tab" onClick={() => setView("lab")}><WorkspaceIcon name="layers" width={16}/><span>Combine datasets</span></button>}
               {csv.data && <button aria-pressed={view === "dashboard"} className="workspace-tab" onClick={() => setView("dashboard")}><WorkspaceIcon name="layers" width={16}/><span>Dashboard{pins.length ? " · " + pins.length : ""}</span></button>}
             </div>
             {ask.isBusy ? <button className="workspace-small-button" onClick={ask.stop}>Stop</button> : csv.data && <div className="engine-state flex gap-2 items-center shrink-0 text-xs text-[var(--color-text-muted)]" role="status">

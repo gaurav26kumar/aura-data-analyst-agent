@@ -57,11 +57,11 @@ export function ResultChart({ spec, result, accentColor }: { accentColor?: strin
       <div className="result-chart-canvas">
         <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           {spec.type === "bar" ? (
-            <BarChart data={data} margin={margin}>
+            <BarChart layout="vertical" data={data} margin={margin}>
               <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={accent}/><stop offset="100%" stopColor={accent} stopOpacity={.62}/></linearGradient></defs>
-              <CartesianGrid vertical={false} strokeDasharray="3 5" stroke={grid}/>
-              <XAxis dataKey="label" {...axis} tickFormatter={shorten} minTickGap={18}/>
-              <YAxis {...axis} width={60} tickFormatter={v => compact.format(v)}/>
+              <CartesianGrid horizontal={false} strokeDasharray="3 5" stroke={grid}/>
+              <XAxis type="number" {...axis} tickFormatter={v => compact.format(v)}/>
+              <YAxis type="category" dataKey="label" {...axis} width={80} tickFormatter={shorten}/>
               <Tooltip {...tooltip}/>
               <Bar dataKey="value" name={spec.valueKey} fill={`url(#${id})`} radius={[5, 5, 5, 5]} maxBarSize={60} activeBar={{ stroke: accent, strokeWidth: 1.5, fillOpacity: .85 }} isAnimationActive={motion} animationDuration={650}/>
             </BarChart>

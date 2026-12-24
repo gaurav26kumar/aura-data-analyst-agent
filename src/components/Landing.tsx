@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { SalesPreview } from "./SalesPreview";
 import { AdvancedShowcase } from "./AdvancedShowcase";
 import { AgentPrompt } from "./AgentPrompt";
@@ -12,18 +13,19 @@ import { WorkspaceIcon } from "./WorkspaceIcon";
 interface LandingProps { onTryDemo: () => void; }
 
 export function Landing({ onTryDemo }: LandingProps) {
+  const [view, setView] = useState(0);
   return (
     <main className="landing-main">
       <section className="launch-grid">
         <div>
-          <h1>Ask your data. <br/><em>See the proof.</em></h1>
+          <h1 aria-label="Ask your data. See the proof.">Ask your data. <br/><em className="hero-headline-phrase is-active">{["See the proof.", "Find the signal.", "Find answers."][view]}</em></h1>
           <p>Explore a spreadsheet in plain English. Check the numbers behind each chart and share your findings.</p>
           <AgentPrompt open={onTryDemo}/>
         </div>
         <SalesPreview open={onTryDemo}/>
       </section>
       <AdvancedShowcase open={onTryDemo}/>
-      <section id="demo" aria-label="Interactive example"><TerminalDemo/></section>
+      <section id="demo" aria-label="Interactive example"><TerminalDemo onViewChange={setView}/></section>
       <section id="features" className="landing-section">
         <Reveal><div className="landing-section-heading"><h2>Look inside <span>the analysis.</span></h2></div></Reveal>
         <FeatureHighlights/>

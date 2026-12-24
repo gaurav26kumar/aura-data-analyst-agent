@@ -6,6 +6,7 @@ export interface QueryResult {
   columns: string[];
   rows: Record<string, unknown>[];
   truncated?: boolean;
+  atRowLimit?: boolean;
 }
 
 export class SqlExecutionError extends Error {}
@@ -105,7 +106,7 @@ export async function runQuery(sql: string): Promise<QueryResult> {
     if (result.numRows > 5000 || result.numCols > 2048) throw new SqlExecutionError("Result exceeds the row or column limit. Narrow the query.");
     const rows = result.toArray().map((row) => serializeRow(row.toJSON(), fields));
     if (JSON.stringify(rows).length > 2_000_000) throw new SqlExecutionError("Result exceeds 2 MB. Select fewer rows or columns.");
-    return { columns, rows };
+    return { columns, rows, atRowLimit: rows.length === 5000 };
   } catch (err) {
     throw new SqlExecutionError(err instanceof Error ? err.message : String(err));
   } finally {

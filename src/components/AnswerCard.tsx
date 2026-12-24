@@ -1,7 +1,7 @@
 import { planMetricLabel, planScope } from "../lib/resultPresentation";
 import { EvidencePanel } from "./EvidencePanel";
 import type { ParsedCsv } from "../lib/csv";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { AskStage, ConversationTurn } from "../hooks/useAskQuestion";
 import type { Engine } from "../lib/llm";
 import { PROVIDER_OPTIONS } from "../lib/providers";
@@ -102,7 +102,12 @@ export function AnswerCard({
     stage === "computing-stats" ||
     stage === "running-query" || stage === "verifying";
 
-  const rawChartSpec = useMemo(() => result ? chooseChartType(result) : null, [result]);
+  const proof = useRef<HTMLDialogElement>(null);
+  const rawChartSpec = useMemo(() => {
+    const spec = result ? chooseChartType(result) : null;
+    return spec?.type === "pie" && turn.plan?.groupBy.length && !/share|percent|proportion|donut|pie/i.test(question)
+      ? { ...spec, type: "bar" as const } : spec;
+  }, [result, question, turn.plan]);
   const { spec: chartSpec, forceTable } = applyChartOverride(rawChartSpec, turn.displayOverride);
   const providerLabel = PROVIDER_OPTIONS.find((p) => p.id === provider)?.label ?? provider;
   const usedFallback = turn.planSource !== "local" && stage === "done" && Boolean(turn.requestedProvider) && provider !== turn.requestedProvider;
@@ -149,6 +154,23 @@ export function AnswerCard({
               {devMode && engine && <span className="analysis-provider-tag">{turn.planSource === "local" ? "Local planner" : providerLabel}</span>}
             </div>
             {devMode && stage === "done" && <span className="analysis-complete"><WorkspaceIcon name="check" width={13} height={13}/> Complete</span>}
+            {!devMode && result && data && stage === "done" && <>
+              <button className="proof-button" onClick={() => proof.current?.showModal()}>
+                {turn.verification?.status === "verified" && <span>✓ Calculation checked</span>} View calculation
+              </button>
+              <dialog ref={proof} className="proof-drawer" aria-label="Calculation details">
+                <button onClick={() => proof.current?.close()}>Close</button>
+                <h2>{planMetricLabel(turn.plan) ?? "Calculation details"}</h2>
+                <p>{data.fileName} · {data.totalRows.toLocaleString()} rows</p>
+                {!!turn.plan?.groupBy.length && <p>Grouped by {turn.plan.groupBy.join(", ")}</p>}
+                {planScope(turn.plan) && <p>Filters · {planScope(turn.plan)}</p>}
+                <p>{turn.verification?.detail}</p>
+                {turn.verification?.status === "verified" && <p>The check confirms the arithmetic. Review the grouping and filters against your question.</p>}
+                {turn.sql && <pre>{turn.sql}</pre>}
+                {turn.workflow?.evidence.map(step => <p key={step.id}>{step.question}</p>)}
+                
+              </dialog>
+            </>}
           </header>
           {devMode && usedFallback && <p className="text-xs text-[var(--color-text-muted)] mb-3">Answered by {providerLabel} instead of the requested provider.</p>}
           {devMode && !turn.reuse && stage === "done" && attemptsUsed > 1 && <p className="analysis-retry-note"><WorkspaceIcon name="check" width={13} height={13}/> Completed after {attemptsUsed} attempts</p>}

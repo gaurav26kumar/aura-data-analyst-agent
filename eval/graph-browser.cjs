@@ -25,7 +25,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),path
   await page.getByRole("button",{name:"Turn on Dev Mode"}).click();
   await page.getByText("Verified task graph · 4 steps").waitFor();
   assert.ok(Math.abs(Number(await page.locator(".analysis-turn").last().locator(".result-metric strong").last().getAttribute("title"))-100/3)<1e-9);
-  await page.getByRole("button",{name:"Analysis Lab"}).click();
+  await page.getByRole("button",{name:"Combine datasets"}).click();
   await page.getByLabel("Analytical question").fill("difference(count_above(gross revenue USD, average gross revenue USD), count_below(gross revenue USD, average gross revenue USD))");
   await page.getByRole("button",{name:"Run verified analysis"}).click();
   await page.getByText(/Difference = -1/).waitFor({timeout:45000});

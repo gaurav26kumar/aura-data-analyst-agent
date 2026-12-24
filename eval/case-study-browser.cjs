@@ -10,7 +10,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),path
   await page.goto(new URL("/app",process.env.EVAL_BASE_URL||"http://localhost:4173").href);
   await page.locator('input[type=file]').setInputFiles(path.resolve("public/sample-sales-data.csv"));
   await page.getByText("Ready",{exact:true}).waitFor();
-  await page.getByRole("button",{name:"Analysis Lab"}).click();
+  await page.getByRole("button",{name:"Combine datasets"}).click();
   await page.getByLabel("Add datasets").setInputFiles(path.resolve("public/region-teams.csv"));
   await page.getByText("region-teams.csv",{exact:true}).first().waitFor();
   await page.getByLabel("Lookup dataset").selectOption("1");

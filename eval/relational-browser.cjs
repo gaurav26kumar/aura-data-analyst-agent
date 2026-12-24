@@ -18,7 +18,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),path
   await page.getByLabel("Send question").click();
   await page.getByText("Numerically cross-checked",{exact:true}).waitFor();
   assert.equal(Number(await page.locator(".analysis-turn .result-metric strong").getAttribute("title")),300);
-  await page.getByRole("button",{name:"Analysis Lab"}).click();
+  await page.getByRole("button",{name:"Combine datasets"}).click();
   await page.getByLabel("Add datasets").setInputFiles({name:"customers.csv",mimeType:"text/csv",buffer:Buffer.from("id,segment\n001,Enterprise\n002,Retail")});
   await page.getByText("customers.csv",{exact:true}).first().waitFor();
   await page.getByLabel("Lookup dataset").selectOption("1");
@@ -27,8 +27,8 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),path
   await page.getByRole("button",{name:"Run verified analysis"}).click();
   await page.getByText(/Percentage = 53.333333%/).waitFor({timeout:45000});
   assert.equal(apiCalls.length,0);
-  await page.getByRole("button",{name:"Analysis",exact:true}).click();
-  await page.getByRole("button",{name:"Analysis Lab"}).click();
+  await page.getByRole("button",{name:"Ask",exact:true}).click();
+  await page.getByRole("button",{name:"Combine datasets"}).click();
   await page.getByText(/Percentage = 53.333333%/).waitFor();
   console.log("PASS: actual DuckDB-WASM cross-file LEFT JOIN, two independently verified steps, final percentage, persistent datasets, zero API calls");
   if(process.env.EVAL_SCREENSHOT)await page.screenshot({path:process.env.EVAL_SCREENSHOT,fullPage:false});

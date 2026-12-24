@@ -26,7 +26,7 @@ export function SalesPreview({ open }: { open: () => void }) {
     <p>Total revenue</p>
     <strong>{amount.format(DEMO_TOTAL)}</strong>
     <div className="breakdown">{["region","product"].map(key =>
-      <button key={key} aria-pressed={group === key} onClick={() => setGroup(key)}>By {key}</button>)}</div>
+      <button key={key} aria-pressed={group === key} onClick={() => setGroup(key)}>{key === "product" ? "Products" : "Regions"}</button>)}</div>
     {rows.map(row => <div key={row.label} className="sales-row">
       <span>{row.label}</span><div><i style={{width: row.value / rows[0].value * 100 + "%"}}/></div>
       {amount.format(row.value)}

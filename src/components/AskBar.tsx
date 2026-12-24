@@ -23,7 +23,7 @@ export function AskBar({ onAsk, isBusy, cooldownUntil = 0 }: AskBarProps) {
     <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="analysis-composer-form">
       <textarea
         maxLength={2000}
-        rows={2}
+        rows={1}
         aria-label="Ask a question about your data"
         value={value}
         onChange={(e) => setValue(e.target.value)}
