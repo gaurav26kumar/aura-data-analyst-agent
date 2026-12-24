@@ -101,3 +101,8 @@ dialog.proof-drawer {margin:0 0 0 auto;height:100dvh;max-height:100dvh;border-ra
  .workspace-shell .analysis-composer-input {font-size:16px}
  .workspace-shell .result-answer-finding {font-size:15px;padding:10px}
 }
+.aura-name {font-size:22px;letter-spacing:-.055em;font-weight:680;color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){
+ .sales-row i {animation:grow-sales .45s ease-out;transform-origin:left}
+ @keyframes grow-sales {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}

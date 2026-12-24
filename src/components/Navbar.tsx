@@ -65,11 +65,11 @@ export function Navbar({ onNavigate, variant }: NavbarProps) {
       <nav className={variant === "home" ? "landing-nav" : "clay site-nav flex items-center justify-between gap-2 px-3 sm:px-5 py-2.5"} aria-label="Main navigation">
         <button
           onClick={() => onNavigate("top")}
-          aria-label="AI Data Analyst Agent home"
+          aria-label="Aura home"
           className="landing-brand flex items-center gap-2 text-left font-semibold text-xs sm:text-sm text-[var(--color-text)] min-w-0"
         >
           <img className="agent-mark" alt="" src="/favicon.svg" width="32" height="32"/>
-          <span>AI Data Analyst<span className="hidden sm:inline"> Agent</span></span>
+          <span className="aura-name">Aura</span>
         </button>
 
         <div className="nav-links hidden lg:flex items-center gap-5">

@@ -10,7 +10,7 @@ export function Footer({ onBackToTop }: FooterProps) {
   return (
     <footer className="landing-footer w-full max-w-6xl flex flex-col items-center gap-4 py-10 text-center">
       <p className="text-sm text-[var(--color-text-muted)]">
-        Built by{" "}
+        Aura by Gaurav Kumar · Original project by{" "}
         <a
           href="https://github.com/Zephyrex21"
           target="_blank"
@@ -19,7 +19,7 @@ export function Footer({ onBackToTop }: FooterProps) {
         >
           Saurabh Raj Shekhar
         </a>{" "}
-        · Open source
+        · MIT
       </p>
       <div className="flex items-center gap-4">
         <a
