@@ -99,7 +99,7 @@ describe("analytics workspace", () => {
     const anchors = host.querySelectorAll(".workspace-turn-anchor");
     expect(anchors[0].textContent).toContain("First question");
     expect(anchors[1].textContent).toContain("Second question");
-    click(Array.from(host.querySelectorAll("button")).find((button) => button.textContent?.trim() === "Export") ?? null);
+    click(Array.from(host.querySelectorAll("button")).find((button) => button.textContent?.trim() === "Export chat") ?? null);
     expect(mocks.export).toHaveBeenCalledWith(mocks.turns, "test.csv", false);
   });
 });

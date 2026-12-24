@@ -89,3 +89,15 @@ dialog.proof-drawer {margin:0 0 0 auto;height:100dvh;max-height:100dvh;border-ra
 .workspace-shell .board-grid article>header {padding-bottom:14px;border-bottom:1px solid var(--rule)}
 .workspace-shell .board-grid article h2 {font-size:18px}
 .workspace-shell .result-grid th {background:var(--paper)}
+.workspace-shell .workspace-sidebar {--workspace-ink:#fafaff;--violet:#c2baff}
+.workspace-shell .workspace-sidebar :is(strong,.font-semibold,.font-medium) {color:#fafaff}
+.workspace-shell .result-answer-panel .result-chart-caption {display:none}
+.workspace-shell .result-answer-panel .result-chart-canvas {height:clamp(195px,30vh,315px)}
+@media(max-width:650px){
+ .workspace-shell .result-answer-panel .result-panel-header {display:grid;grid-template-columns:1fr auto auto;padding:8px;gap:5px}
+ .workspace-shell .result-answer-panel .result-view-switch {grid-column:1/-1;grid-row:2;width:100%}
+ .workspace-shell .result-answer-panel .result-panel-title {font-size:13px}
+ .workspace-shell .result-answer-panel .result-chart-canvas {height:170px}
+ .workspace-shell .analysis-composer-input {font-size:16px}
+ .workspace-shell .result-answer-finding {font-size:15px;padding:10px}
+}

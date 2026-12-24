@@ -32,3 +32,4 @@ jobs:
             sleep 1
           done
           EVAL_BASE_URL=http://127.0.0.1:4173 npm run eval:responsive
+          EVAL_BASE_URL=http://127.0.0.1:4173 node eval/redesign.cjs

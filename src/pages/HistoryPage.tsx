@@ -30,7 +30,8 @@ export function HistoryPage() {
   const userId = user?.id;
   const entries = history && history.owner === userId ? history.entries : [];
   const loading = !!userId && history?.owner !== userId;
-  const [failed, setFailed] = useState(false);
+  const [failedUser, setFailedUser] = useState<string>();
+  const failed = Boolean(userId && failedUser === userId);
   const [retry, setRetry] = useState(0);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
@@ -39,11 +40,9 @@ export function HistoryPage() {
   useEffect(() => {
     if (!userId) return;
     let current = true;
-    setFailed(false);
-    setNotice("");
     fetchHistory(userId).then(data => {
       if (current) setHistory({ owner: userId, entries: data });
-    }).catch(() => { if (current) setFailed(true); });
+    }).catch(() => { if (current) setFailedUser(userId); });
     return () => { current = false; };
   }, [userId, retry]);
 
@@ -101,7 +100,7 @@ export function HistoryPage() {
           </div>
         )}
 
-        {failed && user && <p role="alert">History could not load. <button className="workspace-small-button" onClick={() => setRetry(n => n+1)}>Retry</button></p>}
+        {failed && user && <p role="alert">History could not load. <button className="workspace-small-button" onClick={() => {setFailedUser(undefined); setRetry(n => n+1);}}>Retry</button></p>}
         {notice && <p role="status">{notice}</p>}
         {[...groups.entries()].map(([datasetName, datasetEntries]) => (
           <div key={datasetName} className="flex flex-col gap-3">

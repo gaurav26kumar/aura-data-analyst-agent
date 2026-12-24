@@ -61,7 +61,7 @@ export function AgentPrompt({ open }: { open: () => void }) {
       </div>
     </form>
     {error && <div role="alert" className="start-error">{error} <button type="button" onClick={() => setError("")}>Dismiss</button></div>}
-    {file ? <p className="file-context">Your file is processed locally. AI requests can include column names, and questions. Sharing samples and results is optional.</p> :
+    {file ? <p className="file-context">Your file is processed locally. AI requests can include column names and questions. Sharing samples and results is optional.</p> :
       <div className="prompt-examples">{examples.map(([icon,label,text]) => <button key={label} disabled={busy} type="button" onClick={() => { setDraft(text); question.current?.focus(); }}><WorkspaceIcon name={icon} width={16} height={16}/>{label}</button>)}</div>}
   </div>;
 }

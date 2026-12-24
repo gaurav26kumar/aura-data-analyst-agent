@@ -1,0 +1,50 @@
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+
+(async () => {
+  const browser = await chromium.launch({args:['--no-sandbox']});
+  try {
+    for (const width of [1440,390]) {
+      const page = await browser.newPage({viewport:{width,height:width===390?780:900}, reducedMotion:'reduce'});
+      page.setDefaultTimeout(12000);
+      await page.context().route('https://cdn.jsdelivr.net/**', route => {
+        const name = path.basename(route.request().url());
+        return name.startsWith('duckdb-') ? route.fulfill({
+          path:path.join(process.cwd(),'node_modules/@duckdb/duckdb-wasm/dist',name),
+          headers:{'Access-Control-Allow-Origin':'*'}
+        }) : route.abort();
+      });
+      await page.route('**/api/**', route => route.abort());
+      await page.goto(process.env.EVAL_BASE_URL || 'http://localhost:4173');
+      const button = name => page.getByRole('button',{name,exact:true});
+      await page.locator('.sales-preview').waitFor();
+      await page.screenshot({path:'/tmp/landing'+width+'.png'});
+      await page.locator('.run-example').click();
+      await page.locator('.result-chart svg.recharts-surface').waitFor();
+      assert.match(await page.locator('.result-answer-finding').innerText(),/361,540.22/);
+      await page.screenshot({path:'/tmp/answer'+width+'.png'});
+      await page.locator('.proof-button').click();
+      await page.getByRole('dialog').getByText('Grouped by region').waitFor();
+      await page.keyboard.press('Escape');
+      if(width===390){
+        const toggle=button('Toggle workspace sidebar');
+        await toggle.click();
+        for(let i=0;i<17;i++){
+          await page.keyboard.press('Tab');
+          assert.equal(await page.evaluate(()=>!!document.activeElement.closest('main')),false);
+        }
+        await page.keyboard.press('Escape');
+        await page.locator('aside').waitFor({state:'hidden'});
+        assert.ok(await toggle.evaluate(el=>el===document.activeElement));
+      }
+      await button('Prepare & analyze').click();
+      await button('Inspect quality').click();
+      await button('Ask').click();
+      await button('Prepare & analyze').click();
+      await page.getByRole('region',{name:'Column quality'}).waitFor();
+      console.log('PASS',width);
+      await page.close();
+    }
+  } finally {await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1});
