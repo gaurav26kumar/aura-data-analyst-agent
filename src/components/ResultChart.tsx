@@ -54,7 +54,7 @@ export function ResultChart({ spec, result, accentColor }: { accentColor?: strin
   return (
     <figure className="result-chart" aria-label={`${spec.valueKey} by ${spec.labelKey}, ${spec.type} chart`}>
       <figcaption className="result-chart-caption"><span>{spec.valueKey}</span><span>by {spec.labelKey}</span></figcaption>
-      <div className="result-chart-canvas">
+      <div className="result-chart-canvas" style={spec.type === "bar" && data.length > 7 ? {height: Math.min(2400, data.length * 34 + 50)} : undefined}>
         <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           {spec.type === "bar" ? (
             <BarChart layout="vertical" data={data} margin={margin}>
