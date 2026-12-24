@@ -94,10 +94,13 @@ export function AdvancedAnalysis({data,pin}:{data:ParsedCsv;pin:(item:Omit<Snaps
         <div className="lab-title"><WorkspaceIcon name="line"/> Time series &amp; forecast</div>
         {!t?<p>Choose a date column and run the report to analyze trends.</p>:<>
           <div className="lab-stats"><span>Observed periods<strong>{format(t.observed.length)}</strong></span><span>Missing periods<strong>{format(t.missingPeriods)}</strong></span><span>Forecast periods<strong>{format(t.forecast.length)}</strong></span></div>
+          {t.forecast.length > 0 && <p className="coverage">Next estimate · {t.forecast[0].period} · <strong>{format(t.forecast[0].value)}</strong></p>}
           <p>{t.invalidDate} rows excluded for invalid dates · {t.invalidValue} additional rows excluded for missing or invalid measurements.</p>
           {t.note&&<p role="status">{t.note}</p>}
           {t.validation&&<>
-            <div className="forecast-validation"><strong>Chronological holdout · {t.validation.test} test periods</strong><div className="lab-stats"><span>Trend MAE<strong>{format(t.validation.trendMAE)}</strong></span><span>Last-value baseline MAE<strong>{format(t.validation.naiveMAE)}</strong></span><span>Training periods<strong>{format(t.validation.train)}</strong></span></div>
+            <div className="forecast-validation">
+              <p>Mean absolute error (MAE) measures the average size of the forecast error in the selected measurement’s units. Lower values are better.</p>
+              <strong>Chronological holdout · {t.validation.test} test periods</strong><div className="lab-stats"><span>Trend MAE<strong>{format(t.validation.trendMAE)}</strong></span><span>Last-value baseline MAE<strong>{format(t.validation.naiveMAE)}</strong></span><span>Training periods<strong>{format(t.validation.train)}</strong></span></div>
               <p>{t.validation.trendMAE<t.validation.naiveMAE?"The trend model had lower error on this holdout.":"The last-value baseline performed as well as or better than the trend model on this holdout."} The forecast uses linear least squares fitted to all observed periods, without seasonal adjustment or prediction intervals.</p></div>
           </>}
           {series&&series.rows.length>0&&<>
