@@ -12,6 +12,7 @@ import { ResultPanel } from "./ResultPanel";
 
 const demoLookup:ParsedCsv={fileName:"region-teams-demo.csv",columns:[{name:"region",type:"string"},{name:"team",type:"string"}],rows:[{region:"North",team:"Alpine"},{region:"West",team:"Coastal"},{region:"South",team:"Delta"}],totalRows:3,warnings:[]};
 export function RelationalWorkspace({data,busy,demo=false,devMode=false}:{data:ParsedCsv;busy:boolean;demo?:boolean;devMode?:boolean}){
+  const [previewOpen,setPreviewOpen]=useState(false);
   const [sources,setSources]=useState<ParsedCsv[]>(()=>demo?[data,demoLookup]:[data]);
   const [left,setLeft]=useState(0),[right,setRight]=useState(demo?1:-1);
   const [keyLeft,setKeyLeft]=useState(""),[keyRight,setKeyRight]=useState("");
@@ -82,8 +83,8 @@ export function RelationalWorkspace({data,busy,demo=false,devMode=false}:{data:P
       <div className="grid gap-4 sm:grid-cols-2"><label>Primary key column<select className="lab-select w-full mt-1" disabled={locked} value={keyLeft} onChange={e=>{setKeyLeft(e.target.value);reset();}}><option value="">Select</option>{sources[left].columns.map(c=><option key={c.name}>{c.name}</option>)}</select></label><label>Unique lookup key<select className="lab-select w-full mt-1" disabled={locked} value={keyRight} onChange={e=>{setKeyRight(e.target.value);reset();}}><option value="">Select</option>{sources[right].columns.map(c=><option key={c.name}>{c.name}</option>)}</select></label></div>
     {typeof coverage === "string" ? <p role="status">{coverage}</p> : <>
         <p role="status" className="coverage">{keyLeft} → {keyRight} · {coverage.matched.toLocaleString()} matched · {(coverage.total - coverage.matched).toLocaleString()} unmatched · {(100 * coverage.matched / coverage.total).toFixed(1)}%</p>
-        <details><summary>Preview lookup values for the first {coverage.preview.length} records</summary>
-          <div className="studio-quality-table" role="region" tabIndex={0} aria-label="Relationship preview">
+        <details open={previewOpen} onToggle={event => setPreviewOpen(event.currentTarget.open)}><summary>Preview lookup values for the first {coverage.preview.length} records</summary>
+          {previewOpen && <div className="studio-quality-table" role="region" tabIndex={0} aria-label="Relationship preview">
             <table><thead><tr><th>{keyLeft}</th><th>Match</th>
               {sources[right].columns.filter(c => c.name !== keyRight).map(c => <th key={c.name}>{c.name}</th>)}
             </tr></thead><tbody>
@@ -91,7 +92,7 @@ export function RelationalWorkspace({data,busy,demo=false,devMode=false}:{data:P
                 {sources[right].columns.filter(c => c.name !== keyRight).map(c => <td key={c.name}>{match?.[c.name] || "—"}</td>)}
               </tr>)}
             </tbody></table>
-          </div>
+          </div>}
         </details>
       </>}
     </>}</div>

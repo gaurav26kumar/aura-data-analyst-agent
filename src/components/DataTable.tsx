@@ -69,7 +69,10 @@ export function DataTable({ data, onReset, previewRowCount = 50, expanded = fals
         <input type="search" placeholder="Search all records" aria-label="Search all records" value={query}
           onChange={event => {setQuery(event.target.value); setPage(0);}}/>
         <label><input type="checkbox" checked={missing} onChange={event => {setMissing(event.target.checked); setPage(0);}}/> Missing values only</label>
-        <span role="status">{records.length.toLocaleString()} matches</span>
+        <span role="status">{records.length.toLocaleString()} {records.length === 1 ? "match" : "matches"}</span>
+        {(query || missing || sort) && <button className="workspace-small-button" onClick={() => {
+          setQuery(""); setMissing(false); setSort(null); setPage(0);
+        }}>Reset view</button>}
       </div>
       {data.warnings.length > 0 && (
         <div className="mb-4 rounded-2xl bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
@@ -102,6 +105,7 @@ export function DataTable({ data, onReset, previewRowCount = 50, expanded = fals
             </tr>
           </thead>
           <tbody>
+            {!records.length && <tr><td colSpan={data.columns.length + 1} className="p-4">No matching rows. Try a different search or reset the view.</td></tr>}
             {previewRows.map((rowIndex) => (
               <tr
                 key={rowIndex}
