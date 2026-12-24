@@ -38,6 +38,7 @@ export function ToolPage() {
   const [compact, setCompact] = useState(() => !window.matchMedia("(min-width: 1024px)").matches);
   const sidebar = useRef<HTMLElement>(null);
   const [pins, setPins] = useState<Snapshot[]>([]);
+  const metricsDialog = useRef<HTMLDialogElement>(null);
   const studioPin = useRef(-1);
   const [studioAdvanced,setStudioAdvanced] = useState(false);
   const [labDemo,setLabDemo]=useState(false);
@@ -341,6 +342,11 @@ export function ToolPage() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <ProviderSelector value={ask.provider} onChange={ask.setProvider} disabled={isBusy}/>
                     <DevModeToggle devMode={devMode.devMode} onChange={devMode.setDevMode}/>
+                    {devMode.devMode && <button className="workspace-small-button" onClick={() => metricsDialog.current?.showModal()}>Metrics</button>}
+                    <dialog className="proof-drawer" ref={metricsDialog} aria-label="Session metrics">
+                      <button onClick={() => metricsDialog.current?.close()}>Close</button>
+                      {devMode.devMode && <Observability metrics={ask.metrics} turns={ask.turns}/>}
+                    </dialog>
                   </div>
                   {ask.turns.some((t) => t.stage === "done") && <button type="button" onClick={handleExportConversation} className="workspace-small-button flex items-center gap-1.5"><WorkspaceIcon name="download" width={14} height={14}/> Export chat</button>}
                 </div>
