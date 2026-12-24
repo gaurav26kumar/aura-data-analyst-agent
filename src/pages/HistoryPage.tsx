@@ -35,6 +35,7 @@ export function HistoryPage() {
   const [retry, setRetry] = useState(0);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const [search, setSearch] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -47,6 +48,7 @@ export function HistoryPage() {
   }, [userId, retry]);
 
   async function handleDelete(id: string) {
+    if (!window.confirm("Delete this saved question and its result summary?")) return;
     setDeleting(id);
     setNotice("");
     try {
@@ -64,7 +66,10 @@ export function HistoryPage() {
     if (id === "top") navigate("/");
   }
 
-  const groups = groupByDataset(entries);
+  const term = search.trim().toLowerCase();
+  const groups = groupByDataset(entries.filter(entry =>
+    entry.dataset_name.toLowerCase().includes(term) || entry.question.toLowerCase().includes(term)
+  ));
 
   return (
     <div className="agent-history min-h-screen flex flex-col items-center px-4 py-4 gap-6">
@@ -100,6 +105,10 @@ export function HistoryPage() {
           </div>
         )}
 
+        {entries.length > 0 && <div className="explore-controls">
+          <input type="search" aria-label="Search saved questions" placeholder="Search by question or dataset" value={search} onChange={e => setSearch(e.target.value)}/>
+          {groups.size === 0 && <p>No saved questions match.</p>}
+        </div>}
         {failed && user && <p role="alert">History could not load. <button className="workspace-small-button" onClick={() => {setFailedUser(undefined); setRetry(n => n+1);}}>Retry</button></p>}
         {notice && <p role="status">{notice}</p>}
         {[...groups.entries()].map(([datasetName, datasetEntries]) => (
