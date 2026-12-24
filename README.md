@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/og-image.png" alt="AI Data Analyst Agent — ask your data and see the proof" width="100%" />
+<img src="public/og-image.png" alt="Aura — From spreadsheet to insight." width="100%" />
 
 # Aura · AI Data Analyst
 

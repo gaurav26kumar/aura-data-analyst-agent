@@ -1,5 +1,4 @@
 import { AuraField } from "./AuraField";
-import { useState } from "react";
 import { SalesPreview } from "./SalesPreview";
 import { AdvancedShowcase } from "./AdvancedShowcase";
 import { AgentPrompt } from "./AgentPrompt";
@@ -14,20 +13,19 @@ import { WorkspaceIcon } from "./WorkspaceIcon";
 interface LandingProps { onTryDemo: () => void; }
 
 export function Landing({ onTryDemo }: LandingProps) {
-  const [view, setView] = useState(0);
   return (
     <main className="landing-main">
       <section className="launch-grid">
         <AuraField/>
         <div>
-          <h1 aria-label="Ask your data. See the proof.">Ask your data. <em className="hero-headline-phrase is-active">{["See the proof.", "Find the signal.", "Find answers."][view]}</em></h1>
-          <p>Turn a spreadsheet into charts and answers you can verify.</p>
+          <h1>From spreadsheet <em>to insight.</em></h1>
+          <p>Ask a question in plain English. Explore the chart and check the numbers.</p>
           <AgentPrompt open={onTryDemo}/>
         </div>
       </section>
       <SalesPreview open={onTryDemo}/>
       <AdvancedShowcase open={onTryDemo}/>
-      <section id="demo" aria-label="Interactive example"><TerminalDemo onViewChange={setView}/></section>
+      <section id="demo" aria-label="Interactive example"><TerminalDemo/></section>
       <section id="features" className="landing-section">
         <Reveal><div className="landing-section-heading"><h2>Explore your workspace</h2></div></Reveal>
         <FeatureHighlights/>

@@ -22,7 +22,7 @@ function TrendChart() {
   </div>;
 }
 
-export function TerminalDemo({ onViewChange }: { onViewChange?: (index: number) => void } = {}) {
+export function TerminalDemo() {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(() => typeof window.matchMedia !== "function" || !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const pausedByPointer = useRef(false);
@@ -58,7 +58,6 @@ export function TerminalDemo({ onViewChange }: { onViewChange?: (index: number) 
     media.addEventListener?.("change", onChange);
     return () => media.removeEventListener?.("change", onChange);
   }, []);
-  useEffect(() => { onViewChange?.(index); }, [index, onViewChange]);
   const view = DEMO_VIEWS[index];
   const dimension = view.id === "trend" ? "DATE_TRUNC('week', date)" : view.id;
   const sql = `SELECT ${dimension},

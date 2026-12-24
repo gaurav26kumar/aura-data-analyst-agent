@@ -9,7 +9,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),path
    await page.context().route("https://cdn.jsdelivr.net/**",r=>{const name=path.basename(r.request().url());return name.startsWith("duckdb-")?r.fulfill({path:path.join(process.cwd(),"node_modules/@duckdb/duckdb-wasm/dist",name),headers:{"Access-Control-Allow-Origin":"*"}}):r.abort();});
    await page.route("**/api/**",r=>{api++;return r.abort();});
    await page.goto(process.env.EVAL_BASE_URL||"http://localhost:4173");
-   await page.getByRole("heading",{name:"Ask your data. See the proof."}).waitFor();
+   await page.getByRole("heading",{name:"From spreadsheet to insight."}).waitFor();
    const assertWidth=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"document horizontal overflow at "+width);
    await assertWidth();
    await page.getByText("Analytical memory",{exact:true}).click();

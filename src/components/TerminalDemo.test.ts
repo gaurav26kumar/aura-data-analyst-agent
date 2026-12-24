@@ -48,13 +48,11 @@ describe("flagship homepage hero", () => {
     click("Pause automatic demo");
     expect(host.querySelector('[aria-label="Play automatic demo"]')).not.toBeNull();
   });
-  it("keeps the homepage headline synchronized with the selected demo", () => {
+  it("keeps the Aura tagline visible when switching demo views", () => {
     act(() => root.render(createElement(Landing, {onTryDemo: vi.fn()})));
-    expect(host.querySelector(".hero-headline-phrase.is-active")?.textContent).toBe("See the proof.");
     click("By product");
-    expect(host.querySelector(".hero-headline-phrase.is-active")?.textContent).toBe("Find answers.");
     click("Over time");
-    expect(host.querySelector(".hero-headline-phrase.is-active")?.textContent).toBe("Find the signal.");
+    expect(host.querySelector("h1")?.textContent).toBe("From spreadsheet to insight.");
   });
   it("pauses automatic changes while keyboard focus is inside the demo", () => {
     const spy = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
