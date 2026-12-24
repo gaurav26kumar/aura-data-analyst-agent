@@ -1,5 +1,5 @@
 import { parsePlan, recoverPlanFromSql, PLAN_VERSION } from "../src/lib/analysisPlan";
-import { DEFAULT_PROVIDER, isProviderId, ProviderError, callWithFallback, type ProviderId } from "./providers";
+import { DEFAULT_PROVIDER, isProviderId, ProviderError, callWithFallback, type ProviderId } from "./_providers";
 import { jsonResponse, log, parseModelJson, readRequestObject, validText } from "./_lib/util";
 import { checkRateLimit } from "./_lib/rateLimit";
 

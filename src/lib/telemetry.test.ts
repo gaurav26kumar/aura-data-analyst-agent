@@ -1,7 +1,7 @@
 import {describe,it,expect,vi,afterEach} from "vitest";
 import {category,parseUsage} from "./telemetry";
 import {generateQuery} from "./llm";
-import {callWithFallback} from "../../api/providers/index";
+import {callWithFallback} from "../../api/_providers/index";
 afterEach(()=>vi.unstubAllGlobals());
 describe("phase 4 instrumentation",()=>{
  it("distinguishes absent usage from zero and rejects malformed values",()=>expect(parseUsage(0,-1)).toEqual({inputTokens:0,outputTokens:null}));
