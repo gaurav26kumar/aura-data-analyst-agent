@@ -1,3 +1,4 @@
+import { joinCoverage } from "../lib/relationalAnalysis";
 import { datasetHash } from "../lib/resultEvidence";
 import { useMemo,useState } from "react";
 import type { ParsedCsv } from "../lib/csv";
@@ -18,6 +19,9 @@ export function RelationalWorkspace({data,busy,demo=false,devMode=false}:{data:P
   const [running,setRunning]=useState(false),[error,setError]=useState("");
   const [output,setOutput]=useState<Awaited<ReturnType<typeof executeAnalysisGraph>>|null>(null);
   const candidates=useMemo(()=>right>=0&&right!==left?detectRelationships(sources[left],sources[right]):[],[sources,left,right]);
+  const coverage = useMemo(() => right >= 0 && keyLeft && keyRight
+    ? joinCoverage(sources[left], sources[right], keyLeft, keyRight) : "",
+    [sources, left, right, keyLeft, keyRight]);
   const locked=busy||running;
   const reset=()=>{setOutput(null);setError("");};
   async function upload(files:FileList|null){
@@ -76,6 +80,7 @@ export function RelationalWorkspace({data,busy,demo=false,devMode=false}:{data:P
       <p className="mt-3">Detected candidates use complete, unique lookup keys and exact matches. Confirm before running; unmatched primary rows are retained.</p>
       {candidates.slice(0,8).map((r,i)=><button disabled={locked} className="workspace-small-button mr-2 mb-2" key={i} onClick={()=>{setKeyLeft(r.left);setKeyRight(r.right);reset();}}>{r.left} → {r.right} · {r.matched}/{r.total} matches</button>)}
       <div className="grid gap-4 sm:grid-cols-2"><label>Primary key column<select className="lab-select w-full mt-1" disabled={locked} value={keyLeft} onChange={e=>{setKeyLeft(e.target.value);reset();}}><option value="">Select</option>{sources[left].columns.map(c=><option key={c.name}>{c.name}</option>)}</select></label><label>Unique lookup key<select className="lab-select w-full mt-1" disabled={locked} value={keyRight} onChange={e=>{setKeyRight(e.target.value);reset();}}><option value="">Select</option>{sources[right].columns.map(c=><option key={c.name}>{c.name}</option>)}</select></label></div>
+    {coverage && <p role="status" className="coverage">{coverage}</p>}
     </>}</div>
     <form className="dataset-lab studio-section" onSubmit={e=>{e.preventDefault();void run();}}><h2 className="lab-title">Execute a verified workflow</h2>
       <p>Use column names or their spacing-normalized equivalents. Compose nested calculations and dependent thresholds. Ambiguous names require confirmation. Lookup columns use the lookup_ prefix.</p>

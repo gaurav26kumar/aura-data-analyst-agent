@@ -77,3 +77,15 @@ dialog.proof-drawer {margin:0 0 0 auto;height:100dvh;max-height:100dvh;border-ra
  .workspace-shell .result-chart-canvas {height:210px}
  .workspace-shell .analysis-answer {padding:10px}
 }
+.workspace-shell .studio-heading h1,.workspace-shell .board h1,.agent-history h1 {font-size:clamp(26px,3vw,38px);font-weight:600;letter-spacing:-.05em}
+.workspace-shell .studio-section,.workspace-shell .board-grid article,.agent-history .clay {border-radius:16px;background:var(--color-surface);border:1px solid var(--rule);box-shadow:none;padding:clamp(14px,2vw,26px)}
+.workspace-shell .lab-title {font-size:18px;letter-spacing:-.025em}
+.workspace-shell .lab-stats>span,.coverage {border:0;background:var(--paper);padding:14px;border-radius:12px}
+.workspace-shell .lab-stats strong {font-size:23px;font-weight:550;color:var(--violet)}
+.workspace-shell .studio-tabs button[aria-pressed=true] {background:#5141cf;color:white;border-radius:10px}
+.workspace-shell .studio select {background:var(--paper);border:1px solid var(--rule);border-radius:9px;padding:9px}
+.workspace-shell .studio .workspace-small-button {min-height:38px}
+.workspace-shell .board-grid {gap:22px}
+.workspace-shell .board-grid article>header {padding-bottom:14px;border-bottom:1px solid var(--rule)}
+.workspace-shell .board-grid article h2 {font-size:18px}
+.workspace-shell .result-grid th {background:var(--paper)}

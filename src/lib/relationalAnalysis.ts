@@ -11,6 +11,13 @@ const unique=(data:ParsedCsv,key:string)=>{
   for(const r of data.rows){const v=own(r,key);if(!v||!v.trim()||index.has(v))return null;index.set(v,r);}
   return index;
 };
+export function joinCoverage(left: ParsedCsv, right: ParsedCsv, primary: string, lookup: string) {
+  const index = unique(right, lookup);
+  if (!index) return "Choose a lookup key with unique, non-empty values.";
+  const count = left.rows.reduce((total,row) => total + Number(index.has(own(row,primary))), 0);
+  return count.toLocaleString() + " matched · " + (left.rows.length - count).toLocaleString() + " unmatched";
+}
+
 /** Inferred candidates, not declared foreign keys. Exact string matching prevents losing leading zeros. */
 export function detectRelationships(left:ParsedCsv,right:ParsedCsv):Relationship[]{
   const normalize=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]/g,"");

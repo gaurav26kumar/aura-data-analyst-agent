@@ -96,7 +96,7 @@ export function ToolPage() {
 
   function handleReset() {
     if (ask.isBusy || csv.isLoading || duckDb.isLoadingTable) return;
-    if (ask.turns.length && !window.confirm("Replace the dataset and clear this analysis session? Export your conversation first if you want to keep it.")) return;
+    if ((ask.turns.length || pins.length) && !window.confirm("Replace the dataset and clear this analysis session? Session pins will also clear. Export first to keep your work.")) return;
     setLaunchQuestion("");
     setPins([]);
     setStudioAdvanced(false);
@@ -250,17 +250,17 @@ export function ToolPage() {
                 </article>)}</div>
               </section>}
               {csv.data && <div hidden={view!=="lab"}><div className="flex justify-end mb-3"><DevModeToggle devMode={devMode.devMode} onChange={devMode.setDevMode}/></div><RelationalWorkspace key={uploadedFile?.lastModified+":"+uploadedFile?.name} data={csv.data} busy={resetDisabled} demo={labDemo} devMode={devMode.devMode}/>{devMode.devMode&&<Observability metrics={ask.metrics} turns={ask.turns}/>}</div>}
-              {csv.data && view === "studio" && <DataStudio data={csv.data} initialAdvanced={studioAdvanced} busy={resetDisabled} apply={file => {
-                if (ask.turns.length && !window.confirm("Apply cleaning and clear this session? Export your conversation first if needed.")) return;
+              {csv.data && <div hidden={view !== "studio"}><DataStudio data={csv.data} initialAdvanced={studioAdvanced} busy={resetDisabled} apply={file => {
+                if ((ask.turns.length || pins.length) && !window.confirm("Apply cleaning and clear this session? Session pins will clear. Export first if needed.")) return;
                 void loadFile(file,false);
               }} pin={snapshot => {
                 const id = studioPin.current--;
                 setPins(prev => [...prev,{...snapshot,id}]);
-              }}/>}
+              }}/></div>}
               {csv.data && view === "preview" && <div className="hero-enter">
                 <DatasetLab data={csv.data} profile={welcome.profile} busy={resetDisabled || welcome.loading}
                   apply={file => {
-                    if (ask.turns.length && !window.confirm("Start a joined session and clear this conversation? Export it first if needed.")) return;
+                    if ((ask.turns.length || pins.length) && !window.confirm("Start a joined session and clear this conversation? Session pins will clear. Export first if needed.")) return;
                     setJumpTarget(null);
                     void loadFile(file, false);
                   }}/>
