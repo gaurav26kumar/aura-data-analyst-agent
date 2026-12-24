@@ -4,6 +4,8 @@
 
 # Aura · AI Data Analyst
 
+Maintained by [Gaurav Kumar](https://github.com/gaurav26kumar)
+
 **An agentic analytics engine with structured plans, deterministic execution and independent numerical verification.**
 
 [Live application](https://ai-data-analyst-redesign.vercel.app/) · [Architecture](#architecture) · [Evaluation](#reproducible-benchmarks) · [Local development](#local-development) · [Testing](#testing)
@@ -360,6 +362,6 @@ See [benchmark methodology and published results](docs/benchmark.md) for scope a
 
 ## Maintainer
 
-[Gaurav Kumar](https://github.com/gaurav26kumar/ai-data-analyst-redesign) · CSE, NSUT
+[Gaurav Kumar](https://github.com/gaurav26kumar) · CSE, NSUT
 
 Released under the [MIT License](LICENSE).
