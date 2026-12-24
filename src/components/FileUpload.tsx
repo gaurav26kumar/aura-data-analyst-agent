@@ -48,11 +48,11 @@ export function FileUpload({ onFileSelected, onSampleSelected, isLoading }: File
         <button type="button" className="upload-zone-button" disabled={busy} onClick={() => inputRef.current?.click()} aria-label="Upload a data file — CSV, Excel or JSON">
           <span className="upload-orbit" aria-hidden="true"><span/><span/><span className="upload-file-icon">{isLoading ? <span className="analysis-spinner"/> : <WorkspaceIcon name="file" width={30} height={30}/>}</span></span>
           <strong>{isLoading ? "Preparing your dataset…" : isDragActive ? "Release to upload" : "Drop your dataset here"}</strong>
-          <span className="upload-description">or browse files on your device</span>
+          <span className="upload-description">Choose a file from your device</span>
           <span className="upload-format-row"><span>CSV</span><span>XLSX</span><span>XLS</span><span>JSON</span><span>Up to 25 MB</span></span>
         </button>
       </div>
-      <button type="button" onClick={handleTrySample} disabled={busy} className="upload-sample"><span className="upload-sample-icon">{isSampleLoading ? <span className="analysis-spinner"/> : <WorkspaceIcon name="table" width={20} height={20}/>}</span><span><strong>{isSampleLoading ? "Loading sample data…" : "Explore sample sales data"}</strong><small>No file needed</small></span><WorkspaceIcon name="arrow" className="upload-sample-arrow" width={18} height={18}/></button>
+      <button type="button" onClick={handleTrySample} disabled={busy} className="upload-sample"><span className="upload-sample-icon">{isSampleLoading ? <span className="analysis-spinner"/> : <WorkspaceIcon name="table" width={20} height={20}/>}</span><span><strong>{isSampleLoading ? "Loading sample data…" : "Explore sample sales data"}</strong><small>1,440 rows · 6 columns</small></span><WorkspaceIcon name="arrow" className="upload-sample-arrow" width={18} height={18}/></button>
       {sampleError && <p role="alert" className="workspace-error">{sampleError}</p>}
       {busy && <p className="sr-only" role="status">{isLoading ? "Preparing file" : "Loading sample data"}</p>}
     </div>

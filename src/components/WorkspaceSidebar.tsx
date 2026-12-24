@@ -37,6 +37,7 @@ export function WorkspaceSidebar({ data, turns, isSample, onReset, onPreview, on
               <div className="workspace-stat"><p>Rows</p><strong>{data.totalRows.toLocaleString("en-US")}</strong></div>
               <div className="workspace-stat"><p>Columns</p><strong>{data.columns.length}</strong></div>
             </div>
+            {data.warnings.length > 0 && <p className="text-xs">{data.warnings.length} import warnings · Review in Explore data</p>}
             <button onClick={onPreview} className="workspace-sidebar-action"><WorkspaceIcon name="table"/><span>Open data preview</span><WorkspaceIcon className="ml-auto" name="chevron" width={14}/></button>
           </>
         ) : <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">Upload a file to inspect its schema and start analyzing.</p>}
