@@ -1,7 +1,7 @@
-// Client-side mirror of api/providers/index.ts's registry — the id/label/tag
+// Client-side mirror of api/_providers/index.ts's registry — the id/label/tag
 // triples needed for the selector UI, since the client never needs the
 // actual call logic or API keys. Keep this list in sync with
-// api/providers/index.ts if a provider is ever added or removed.
+// api/_providers/index.ts if a provider is ever added or removed.
 
 export type ProviderId = "groq" | "gemini" | "mistral" | "cerebras" | "cohere";
 
