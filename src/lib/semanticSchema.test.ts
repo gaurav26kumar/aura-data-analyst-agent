@@ -20,3 +20,16 @@ describe("semantic resolution",()=>{
   expect(generateQuery).not.toHaveBeenCalled();expect(runSql).not.toHaveBeenCalled();
  });
 });
+
+describe("local category filters", () => {
+ const sales: ParsedCsv = {
+  ...dataset(["revenue"]),
+  columns:[{name:"revenue",type:"number"},{name:"region",type:"string"},{name:"product",type:"string"}],
+  totalRows:2, rows:[{region:"North",revenue:"40",product:"Widget A"},{region:"North",revenue:"25",product:"Widget B"}]
+ };
+ it("recognizes repeated values and preserves stored case",()=>expect(interpretLocalQuestion("What is the total revenue of north?",sales)).toMatchObject({kind:"plan",plan:{operation:"sum",column:"revenue",filters:[{column:"region",op:"eq",value:"North"}]}}));
+ it("supports multiword categories",()=>expect(interpretLocalQuestion("Average revenue for Widget B",sales)).toMatchObject({kind:"plan",plan:{operation:"avg",filters:[{column:"product",value:"Widget B"}]}}));
+ it("asks when values overlap columns",()=>expect(interpretLocalQuestion("Total revenue in North",{...sales,rows:[{region:"North",product:"North"}]}).kind).toBe("clarify"));
+ it("never drops an unmatched filter",()=>expect(interpretLocalQuestion("Total revenue of Northeast",sales).kind).toBe("clarify"));
+ it("prefers literal field names",()=>expect(interpretLocalQuestion("Total cost of goods",dataset(["cost of goods"]))).toMatchObject({kind:"plan",plan:{column:"cost of goods",filters:[]}}));
+});

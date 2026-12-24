@@ -82,9 +82,7 @@ export async function callWithFallback(
 
   if (configured.length === 0) {
     throw new ProviderError(
-      `Server has no AI provider configured. Add at least one of: ${order
-        .map((id) => PROVIDERS[id].envKey)
-        .join(", ")}.`,
+      "AI is unavailable because no provider is configured. You can still ask local questions like “How many rows?” or “Total [numeric column] by [category]”.",
       500
     );
   }

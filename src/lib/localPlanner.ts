@@ -17,6 +17,15 @@ export function interpretLocalQuestion(question: string, data: ParsedCsv): Local
   };
   try {
     let body = q.replace(/^(?:what is the |what's the |show me the |calculate the |give me the |find the )/i, "");
+    // Only translate phrasing when the dataset supplies the requested fields.
+    if (/^how many units were sold$/i.test(body) && resolveColumn("units sold", data).kind === "resolved") {
+      body = "total units sold";
+    }
+    const ranking = body.match(/^which (.+?) (?:generated|had) the highest (.+)$/i);
+    if (ranking && resolveColumn(ranking[1], data).kind === "resolved" &&
+        resolveColumn(ranking[2], data).kind === "resolved") {
+      body = `total ${ranking[2]} by ${ranking[1]} highest to lowest, top 1`;
+    }
     if(!/^(?:how many (?:rows|records)|(?:row|record) count|count (?:rows|records|of|distinct)|number of (?:rows|records|distinct|non-missing)|total|sum|average|mean|minimum|min|maximum|max)\b/i.test(body))return {kind:"unsupported"};
     let sort: AnalysisPlan["sort"] = "desc", limit = 5000;
     const tail = body.match(/,?\s+(highest to lowest|lowest to highest)(?:,?\s+top (\d+))?$/i);
@@ -48,7 +57,31 @@ export function interpretLocalQuestion(question: string, data: ParsedCsv): Local
       if(!m)return {kind:"unsupported"};
       const k=m[1].toLowerCase();
       operation=k==="total"||k.startsWith("sum")?"sum":k==="average"||k==="mean"?"avg":k==="minimum"||k==="min"?"min":k==="maximum"||k==="max"?"max":k==="count distinct"||k==="number of distinct"?"count_distinct":"count";
-      column=resolve(m[2]).name;
+      const metric = m[2];
+      const scoped = metric.match(/^(.+?)\s+(?:of|for|in)\s+(.+)$/i);
+      // Prefer a full field name. Only infer equality for one distinct stored
+      // value in one text column, preserving its original spelling for SQL.
+      if (scoped && !filters.length && !groupBy.length && resolveColumn(metric, data).kind === "unknown") {
+        const [, field, term] = scoped;
+        column = resolve(field).name;
+        const key = term.toLowerCase();
+        let match: PlanFilter | undefined;
+        for (const col of data.columns) {
+          if (col.type !== "string") continue;
+          for (const row of data.rows) {
+            const value = row[col.name];
+            if (value?.toLowerCase() !== key) continue;
+            if (match && (match.column !== col.name || match.value !== value)) {
+              return {kind:"clarify", message:`“${term}” has multiple matches. Specify the field and exact spelling, for example: ${m[1]} ${field} where ${match.column} = '${String(match.value).replaceAll("'", "''")}'.`};
+            }
+            match ??= {column:col.name, op:"eq", value};
+          }
+        }
+        if (!match) return {kind:"clarify",message:`I couldn't find “${term}” as a complete text value. Check the spelling in Explore data or specify a column with a where condition.`};
+        filters.push(match);
+      } else {
+        column=resolve(metric).name;
+      }
     }
     if(!groupBy.length && tail)return {kind:"unsupported"};
     return {kind:"plan",plan:validatePlan({version:1,operation,...(column?{column}:{}),groupBy,filters,sort,limit},data),bindings};

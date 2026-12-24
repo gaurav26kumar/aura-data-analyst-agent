@@ -60,6 +60,19 @@ const path = require('node:path');
       await switchView('Prepare & analyze','studio');
       await page.getByRole('region',{name:'Column quality'}).waitFor();
       console.log('PASS',width);
+      if (width === 1440) {
+        await page.goto(new URL("/app", page.url()).href);
+        let calls = 0;
+        await page.route("**/api/**", route => { calls++; return route.abort(); });
+        await page.locator(".upload-welcome input[type=file]").setInputFiles("public/sample-sales-data.csv");
+        await page.getByText("Ready",{exact:true}).waitFor();
+        await page.getByLabel("Ask a question about your data").fill("What is the total revenue of North?");
+        await page.getByLabel("Send question").click();
+        await page.locator(".result-metric strong").waitFor();
+        assert.equal(Number(await page.locator(".result-metric strong").first().getAttribute("title")).toFixed(2),"361540.22");
+        assert.equal(calls, 0);
+        console.log("PASS uploaded North revenue offline");
+      }
       await page.close();
     }
   } finally {await browser.close();}
