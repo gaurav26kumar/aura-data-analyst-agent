@@ -81,8 +81,19 @@ export function DataStudio({data, busy, apply, pin, initialAdvanced=false}: {
       <div className="lab-keys"><label>Remove rows with missing values in<select value={dropIndex} onChange={e => {setDropIndex(e.target.value);invalidate();}}><option value="">Keep missing values</option>{data.columns.map((c,i) => <option value={i} key={c.name}>{c.name}</option>)}</select></label></div>
       <button className="workspace-small-button" disabled={!trim && !deduplicate && dropIndex === ""} onClick={preview}>Preview cleaning</button>
       {plan && <>
-        <div className="lab-stats"><span>Rows after cleaning<strong>{fmt(plan.rows.length)}</strong></span><span>Rows removed<strong>{fmt(plan.removedMissing+plan.removedDuplicates+plan.removedBlankRows)}</strong></span><span>Cells trimmed<strong>{fmt(plan.trimmedCells)}</strong></span></div>
+        <div className="lab-stats"><span>Original rows<strong>{fmt(data.totalRows)}</strong></span><span>Rows after cleaning<strong>{fmt(plan.rows.length)}</strong></span><span>Rows removed<strong>{fmt(plan.removedMissing+plan.removedDuplicates+plan.removedBlankRows)}</strong></span><span>Cells trimmed<strong>{fmt(plan.trimmedCells)}</strong></span></div>
         <p>{fmt(plan.removedMissing)} removed for missing values, {fmt(plan.removedDuplicates)} duplicates removed after trimming and missing-value filtering, {fmt(plan.removedBlankRows)} fully blank records excluded for CSV compatibility.</p>
+        <details>
+          <summary>Preview cleaned records</summary>
+          <div className="studio-quality-table" role="region" tabIndex={0} aria-label="Cleaned data sample">
+            <table><caption>First {Math.min(5,plan.rows.length)} cleaned rows</caption>
+              <thead><tr>{data.columns.map(c => <th key={c.name}>{c.name}</th>)}</tr></thead>
+              <tbody>{plan.rows.slice(0,5).map((row,i) => <tr key={i}>
+                {data.columns.map(c => <td key={c.name}>{row[c.name] || "—"}</td>)}
+              </tr>)}</tbody>
+            </table>
+          </div>
+        </details>
         <div className="studio-actions"><button className="workspace-small-button" disabled={!plan.rows.length} onClick={() => finish("download")}>Download cleaned CSV</button><button className="workspace-small-button" disabled={busy || !plan.rows.length} onClick={() => finish("apply")}>Apply to workspace</button></div>
         <p>Applying replaces the working dataset and clears the session. CSV downloads prefix formula-like text to reduce spreadsheet formula injection risk.</p>
       </>}
