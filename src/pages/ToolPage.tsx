@@ -221,6 +221,17 @@ export function ToolPage() {
     if (csv.data) downloadConversationReport(ask.turns, csv.data.fileName, devMode.devMode);
   }
 
+  const viewLabels = { analysis: "Analysis", preview: "Explore data", studio: "Prepare & analyze", lab: "Combine datasets", dashboard: "Dashboard" };
+  const navigation = (
+    <div className="flex items-center gap-1 min-w-0" role="group" aria-label="Workspace view">
+              <button aria-pressed={view === "analysis"} className="workspace-tab" onClick={() => setView("analysis")}><WorkspaceIcon name="chat" width={16}/><span>Ask</span></button>
+              <button aria-pressed={view === "preview"} className="workspace-tab" disabled={!csv.data} onClick={() => setView("preview")}><WorkspaceIcon name="table" width={16}/><span>Explore data</span></button>
+              {csv.data && <button aria-pressed={view === "studio"} className="workspace-tab" onClick={() => setView("studio")}><WorkspaceIcon name="line" width={16}/><span>Prepare &amp; analyze</span></button>}
+              {csv.data && <button aria-pressed={view === "lab"} className="workspace-tab" onClick={() => setView("lab")}><WorkspaceIcon name="layers" width={16}/><span>Combine datasets</span></button>}
+              {csv.data && <button aria-pressed={view === "dashboard"} className="workspace-tab" onClick={() => setView("dashboard")}><WorkspaceIcon name="bar" width={16}/><span>Dashboard{pins.length ? " · " + pins.length : ""}</span></button>}
+            </div>
+  );
+
   return (
     <div className="workspace-shell workspace-route-enter" data-loaded={Boolean(csv.data)} data-sidebar={sidebarOpen ? "open" : "closed"}>
       <div inert={compact && sidebarOpen}><WorkspaceHeader onToggle={() => setSidebarOpen((open) => !open)} sidebarExpanded={sidebarOpen}/></div>
@@ -229,12 +240,13 @@ export function ToolPage() {
         {sidebarOpen && (
           <aside ref={sidebar} tabIndex={-1} role={compact ? "dialog" : undefined} aria-modal={compact || undefined} id="workspace-dataset-sidebar" className="workspace-sidebar" aria-label="Dataset navigation">
             {compact && <button className="workspace-small-button m-3" onClick={() => setSidebarOpen(false)}>Close panel</button>}
+            {!compact && csv.data && <nav className="desk-nav" aria-label="Workspace">{navigation}</nav>}
             <WorkspaceSidebar key={uploadedFile ? `${uploadedFile.name}-${uploadedFile.lastModified}` : "empty"} data={csv.data} turns={ask.turns} isSample={isSampleData} onReset={handleReset} onPreview={() => { setView("preview"); if (!window.matchMedia("(min-width: 1024px)").matches) setSidebarOpen(false); }} onJump={handleJump} busy={resetDisabled}/>
           </aside>
         )}
         {sidebarOpen && !compact && <PanelDivider width={panelWidth} setWidth={setPanelWidth}/>}
         <main inert={compact && sidebarOpen} className="workspace-main">
-          <div className="workspace-toolbar">
+          <div className="workspace-toolbar" hidden={!csv.data}>
             {compact && csv.data && <select className="mobile-views" aria-label="Switch view" value={view}
               onChange={event => setView(event.target.value as typeof view)}>
               <option value="analysis">Ask</option>
@@ -243,13 +255,7 @@ export function ToolPage() {
               <option value="lab">Combine datasets</option>
               <option value="dashboard">Dashboard ({pins.length})</option>
             </select>}
-            <div className="flex items-center gap-1 min-w-0" role="group" aria-label="Workspace view">
-              <button aria-pressed={view === "analysis"} className="workspace-tab" onClick={() => setView("analysis")}><WorkspaceIcon name="chat" width={16}/><span>Ask</span></button>
-              <button aria-pressed={view === "preview"} className="workspace-tab" disabled={!csv.data} onClick={() => setView("preview")}><WorkspaceIcon name="table" width={16}/><span>Explore data</span></button>
-              {csv.data && <button aria-pressed={view === "studio"} className="workspace-tab" onClick={() => setView("studio")}><WorkspaceIcon name="table" width={16}/><span>Prepare &amp; analyze</span></button>}
-              {csv.data && <button aria-pressed={view === "lab"} className="workspace-tab" onClick={() => setView("lab")}><WorkspaceIcon name="layers" width={16}/><span>Combine datasets</span></button>}
-              {csv.data && <button aria-pressed={view === "dashboard"} className="workspace-tab" onClick={() => setView("dashboard")}><WorkspaceIcon name="layers" width={16}/><span>Dashboard{pins.length ? " · " + pins.length : ""}</span></button>}
-            </div>
+            {compact || !sidebarOpen ? navigation : <h1 className="view-heading">{viewLabels[view]}</h1>}
             {ask.isBusy ? <button className="workspace-small-button" onClick={ask.stop}>Stop</button> : csv.data && <div className="engine-state flex gap-2 items-center shrink-0 text-xs text-[var(--color-text-muted)]" role="status">
               <span className={`workspace-status-dot ${duckDb.isTableReady ? "ready" : ""}`}/>
               {duckDb.tableError ? "Engine unavailable" : duckDb.isTableReady ? "Ready" : "Preparing"}
@@ -261,8 +267,8 @@ export function ToolPage() {
               {!csv.data && (
                 <section className="workspace-welcome hero-enter upload-welcome">
                   <img alt="" src="/favicon.svg" width="44" height="44"/>
-                  <h1 className="workspace-welcome-heading">Explore your <span>data.</span></h1>
-                  <p className="workspace-welcome-description">Choose a file or explore 1,440 sample sales records.</p>
+                  <h1 className="workspace-welcome-heading">Start an analysis</h1>
+                  <p className="workspace-welcome-description">Import a dataset or try the sales example.</p>
                   <div className="w-full mt-7"><FileUpload onFileSelected={(file) => loadFile(file, false)} onSampleSelected={(file) => loadFile(file, true)} isLoading={csv.isLoading || duckDb.isLoadingTable}/></div>
                 </section>
               )}
@@ -275,9 +281,15 @@ export function ToolPage() {
                     if (document.fullscreenElement) void document.exitFullscreen();
                     else void event.currentTarget.closest("section")?.requestFullscreen();
                   }}>Toggle fullscreen</button>}
-                  <p>{pins.length ? "Snapshots from this session. Changing datasets or refreshing clears them." : "Pin a result from Analysis to compare charts and tables here."}</p>
+                  <p>{pins.length ? "Snapshots from this session. Changing datasets or refreshing clears them." : "Compare charts and tables from this session."}</p>
                   {pins.length > 0 && <button className="workspace-small-button" onClick={() => window.print()}>Print / Save PDF</button>}
                 </header>
+                {!pins.length && <div className="empty-board">
+                  <WorkspaceIcon name="bar" width={32} height={32}/>
+                  <h2>Build your dashboard</h2>
+                  <p>Choose “Pin to dashboard” under a chart or table to add it here.</p>
+                  <button className="workspace-small-button" onClick={() => setView("analysis")}>Go to analysis</button>
+                </div>}
                 <div className="board-grid">{pins.map((pin,i) => <article key={pin.id}>
                   <header><h2>{pin.question}</h2>
                     {i > 0 && <button className="analysis-action" onClick={() => movePin(i,-1)}>Move up</button>}

@@ -37,7 +37,7 @@ export function AdvancedShowcase({open}:{open:()=>void}) {
     prepareLaunch(request);open();
   }
   return <section id="advanced-showcase" className="showcase" aria-labelledby="showcase-title">
-    <div className="showcase-heading"><div><p className="showcase-kicker"><WorkspaceIcon name="spark" width={16}/> Advanced capabilities</p><h2 id="showcase-title">An analytical agent.<br/><span>Not just a chatbot.</span></h2></div><p>Inspect the execution plan, numerical checks, context and evidence behind supported analytical workflows.</p></div>
+    <div className="showcase-heading"><div><p className="showcase-kicker"><WorkspaceIcon name="spark" width={16}/> Advanced capabilities</p><h2 id="showcase-title">Explore an analysis</h2></div><p>Choose an example to see the steps behind a result, then try it in your workspace.</p></div>
     <div className="showcase-frame">
       <div className="showcase-tabs" role="group" aria-label="Advanced capability examples">
         {[modes.find(m=>m.id==="agent")!,...modes.filter(m=>m.id!=="agent")].map(item=><button key={item.id} aria-pressed={active===item.id} onClick={()=>setActive(item.id)}><WorkspaceIcon name={item.icon} width={19}/><span>{item.label}</span></button>)}

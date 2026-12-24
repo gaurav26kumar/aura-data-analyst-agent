@@ -144,13 +144,13 @@ export function AnswerCard({
 
   return (
     <article className="analysis-turn turn-enter" data-stage={stage} data-dev-mode={devMode} aria-label={`Analysis ${number}`}>
-      <div className="analysis-user-row"><div className="analysis-question"><span className="analysis-question-label">You</span><p>{question}</p></div></div>
+      <div className="analysis-user-row"><div className="analysis-question"><span className="analysis-question-label">Question {number}</span><p>{question}</p></div></div>
       <div className="analysis-answer-row">
         <div className="analysis-avatar"><WorkspaceIcon name="spark" width={18} height={18}/></div>
         <div className="analysis-answer min-w-0">
           <header className="analysis-answer-header">
             <div className="min-w-0 flex items-center gap-2 flex-wrap">
-              <span className="analysis-agent-name">Data Analyst</span>
+              <span className="analysis-agent-name">Aura analysis</span>
               {devMode && engine && <span className={`analysis-engine-tag ${ENGINE_BADGE_STYLES[engine]}`}>{ENGINE_LABELS[engine]}</span>}
               {devMode && engine && <span className="analysis-provider-tag">{turn.planSource === "local" ? "Local planner" : providerLabel}</span>}
             </div>

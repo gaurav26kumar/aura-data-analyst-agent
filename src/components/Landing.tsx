@@ -20,20 +20,20 @@ export function Landing({ onTryDemo }: LandingProps) {
       <section className="launch-grid">
         <AuraField/>
         <div>
-          <h1 aria-label="Ask your data. See the proof.">Ask your data. <br/><em className="hero-headline-phrase is-active">{["See the proof.", "Find the signal.", "Find answers."][view]}</em></h1>
-          <p>Explore a spreadsheet in plain English. Check the numbers behind each chart and share your findings.</p>
+          <h1 aria-label="Ask your data. See the proof.">Ask your data. <em className="hero-headline-phrase is-active">{["See the proof.", "Find the signal.", "Find answers."][view]}</em></h1>
+          <p>Turn a spreadsheet into charts and answers you can verify.</p>
           <AgentPrompt open={onTryDemo}/>
         </div>
-        <SalesPreview open={onTryDemo}/>
       </section>
+      <SalesPreview open={onTryDemo}/>
       <AdvancedShowcase open={onTryDemo}/>
       <section id="demo" aria-label="Interactive example"><TerminalDemo onViewChange={setView}/></section>
       <section id="features" className="landing-section">
-        <Reveal><div className="landing-section-heading"><h2>Look inside <span>the analysis.</span></h2></div></Reveal>
+        <Reveal><div className="landing-section-heading"><h2>Explore your workspace</h2></div></Reveal>
         <FeatureHighlights/>
       </section>
       <section id="architecture" className="landing-section">
-        <Reveal><div className="landing-section-heading"><h2>From a question to <span>a real answer.</span></h2></div></Reveal>
+        <Reveal><div className="landing-section-heading"><h2>How Aura checks your answers</h2></div></Reveal>
         <Reveal><ArchitectureVisual/></Reveal>
       </section>
       <section className="aura-faq" aria-label="Frequently asked questions">

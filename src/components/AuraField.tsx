@@ -17,13 +17,13 @@ export function AuraField() {
       const t = clock.current;
       const dark = document.documentElement.dataset.theme === "dark";
       const small = w < 700;
-      const lines = small ? 23 : 39;
+      const lines = small ? 24 : 54;
       c.clearRect(0, 0, w, h);
       const ink = c.createLinearGradient(0, 0, w, 0);
-      ink.addColorStop(0, dark ? "#55edff" : "#009cd9");
-      ink.addColorStop(.27, dark ? "#9571ff" : "#6951fa");
-      ink.addColorStop(.6, dark ? "#ee8cff" : "#ab59ed");
-      ink.addColorStop(1, dark ? "#48ffdf" : "#00aec4");
+      ink.addColorStop(0, dark ? "#77dfc7" : "#168876");
+      ink.addColorStop(.27, dark ? "#72dbad" : "#439778");
+      ink.addColorStop(.6, dark ? "#a2d278" : "#7ca963");
+      ink.addColorStop(1, dark ? "#8beaca" : "#008575");
       c.strokeStyle = c.fillStyle = ink;
 
       // Project two twisting ribbons onto the margins of the hero.
@@ -31,15 +31,16 @@ export function AuraField() {
         const point = (x: number, strand: number) => {
           const u = band ? 1 - x : x;
           const wave = Math.sin(u * 9 + t * .6 + strand * 2);
-          const spine = .92 - .57 * Math.exp(-u * 7) + .052 * wave;
+          const spine = .93 - .48 * Math.exp(-u * 5) + .09 * wave;
           const twist = strand * (.08 + .12 * Math.cos(u * 12 - t * .47));
           const y = spine + twist + drift * (u - .5) * .12;
-          return h * (band ? 1 - y : y);
+          return h * (band ? y - .14 : y);
         };
         for (let i = 0; i < lines; i++) {
           const strand = i / (lines - 1) - .5;
           c.globalAlpha = (dark ? .48 : .38) * (1 - Math.abs(strand));
-          c.lineWidth = i % 8 ? .7 : 1.25;
+          c.lineWidth = 1.35;
+          c.setLineDash([1.5, 3.5]);
           c.beginPath();
           for (let x = 0; x < w + 7; x += 6) c.lineTo(x, point(x / w, strand));
           c.stroke();
