@@ -80,7 +80,20 @@ export function RelationalWorkspace({data,busy,demo=false,devMode=false}:{data:P
       <p className="mt-3">Detected candidates use complete, unique lookup keys and exact matches. Confirm before running; unmatched primary rows are retained.</p>
       {candidates.slice(0,8).map((r,i)=><button disabled={locked} className="workspace-small-button mr-2 mb-2" key={i} onClick={()=>{setKeyLeft(r.left);setKeyRight(r.right);reset();}}>{r.left} → {r.right} · {r.matched}/{r.total} matches</button>)}
       <div className="grid gap-4 sm:grid-cols-2"><label>Primary key column<select className="lab-select w-full mt-1" disabled={locked} value={keyLeft} onChange={e=>{setKeyLeft(e.target.value);reset();}}><option value="">Select</option>{sources[left].columns.map(c=><option key={c.name}>{c.name}</option>)}</select></label><label>Unique lookup key<select className="lab-select w-full mt-1" disabled={locked} value={keyRight} onChange={e=>{setKeyRight(e.target.value);reset();}}><option value="">Select</option>{sources[right].columns.map(c=><option key={c.name}>{c.name}</option>)}</select></label></div>
-    {coverage && <p role="status" className="coverage">{coverage}</p>}
+    {typeof coverage === "string" ? <p role="status">{coverage}</p> : <>
+        <p role="status" className="coverage">{keyLeft} → {keyRight} · {coverage.matched.toLocaleString()} matched · {(coverage.total - coverage.matched).toLocaleString()} unmatched · {(100 * coverage.matched / coverage.total).toFixed(1)}%</p>
+        <details><summary>Preview lookup values for the first {coverage.preview.length} records</summary>
+          <div className="studio-quality-table" role="region" tabIndex={0} aria-label="Relationship preview">
+            <table><thead><tr><th>{keyLeft}</th><th>Match</th>
+              {sources[right].columns.filter(c => c.name !== keyRight).map(c => <th key={c.name}>{c.name}</th>)}
+            </tr></thead><tbody>
+              {coverage.preview.map(({key,match},i) => <tr key={i}><td>{key || "—"}</td><td>{match ? "Yes" : "No"}</td>
+                {sources[right].columns.filter(c => c.name !== keyRight).map(c => <td key={c.name}>{match?.[c.name] || "—"}</td>)}
+              </tr>)}
+            </tbody></table>
+          </div>
+        </details>
+      </>}
     </>}</div>
     <form className="dataset-lab studio-section" onSubmit={e=>{e.preventDefault();void run();}}><h2 className="lab-title">Execute a verified workflow</h2>
       <p>Use column names or their spacing-normalized equivalents. Compose nested calculations and dependent thresholds. Ambiguous names require confirmation. Lookup columns use the lookup_ prefix.</p>

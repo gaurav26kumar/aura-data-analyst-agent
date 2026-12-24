@@ -15,7 +15,13 @@ export function joinCoverage(left: ParsedCsv, right: ParsedCsv, primary: string,
   const index = unique(right, lookup);
   if (!index) return "Choose a lookup key with unique, non-empty values.";
   const count = left.rows.reduce((total,row) => total + Number(index.has(own(row,primary))), 0);
-  return count.toLocaleString() + " matched · " + (left.rows.length - count).toLocaleString() + " unmatched";
+  return {
+    matched: count, total: left.rows.length,
+    preview: left.rows.slice(0,5).map(row => {
+      const key = own(row, primary);
+      return {key, match:index.get(key)};
+    }),
+  };
 }
 
 /** Inferred candidates, not declared foreign keys. Exact string matching prevents losing leading zeros. */
