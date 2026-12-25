@@ -1,6 +1,6 @@
 import { WorkspaceIcon } from "./WorkspaceIcon";
 
-const GITHUB_URL = "https://github.com/gaurav26kumar/ai-data-analyst-redesign";
+const GITHUB_URL = "https://github.com/gaurav26kumar/aura-data-analyst-agent";
 
 interface FooterProps {
   onBackToTop: () => void;

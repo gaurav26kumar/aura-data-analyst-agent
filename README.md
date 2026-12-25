@@ -2,13 +2,13 @@
 
 <img src="public/og-image.png" alt="Aura — From spreadsheet to insight." width="100%" />
 
-# Aura · AI Data Analyst
+# Aura Data Analyst Agent
 
 Maintained by [Gaurav Kumar](https://github.com/gaurav26kumar)
 
 **An agentic analytics engine with structured plans, deterministic execution and independent numerical verification.**
 
-[Live application](https://ai-data-analyst-redesign.vercel.app/) · [Architecture](#architecture) · [Evaluation](#reproducible-benchmarks) · [Local development](#local-development) · [Testing](#testing)
+[Live deployment](https://aura-data-analyst-agent.vercel.app/) · [Architecture](#architecture) · [Evaluation](#reproducible-benchmarks) · [Local development](#local-development) · [Testing](#testing)
 
 ![React](https://img.shields.io/badge/React-19-087ea4)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6)
@@ -106,7 +106,7 @@ For a live model demonstration, ask “Which team generated the most revenue?”
 
 ## Try the application
 
-1. Open the [live application](https://ai-data-analyst-redesign.vercel.app/).
+1. Open the [live application](https://aura-data-analyst-agent.vercel.app/).
 2. Launch the workspace and upload a file (up to 25 MB), or select the bundled sales dataset.
 3. Ask a question such as **Which region generated the most revenue?**
 4. Explore the result by switching its visualization or viewing the underlying table.
@@ -213,8 +213,8 @@ eval/               Live model evaluation suite
 Use a recent Node.js version compatible with the installed Vite version and npm.
 
 ```bash
-git clone https://github.com/gaurav26kumar/ai-data-analyst-redesign.git
-cd ai-data-analyst-redesign
+git clone https://github.com/gaurav26kumar/aura-data-analyst-agent.git
+cd aura-data-analyst-agent
 npm ci
 npm run dev
 ```

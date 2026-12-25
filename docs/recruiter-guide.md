@@ -2,7 +2,7 @@
 
 **Project:** Aura · Gaurav Kumar · NSUT CSE
 
-[Try the public application](https://ai-data-analyst-redesign.vercel.app/) · [Source](https://github.com/gaurav26kumar/ai-data-analyst-redesign)
+[Try the public application](https://aura-data-analyst-agent.vercel.app/) · [Source](https://github.com/gaurav26kumar/aura-data-analyst-agent)
 
 ## Resume bullet
 

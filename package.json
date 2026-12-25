@@ -17,9 +17,9 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/gaurav26kumar/ai-data-analyst-redesign.git"
+    "url": "https://github.com/gaurav26kumar/aura-data-analyst-agent.git"
   },
-  "homepage": "https://ai-data-analyst-redesign.vercel.app/",
+  "homepage": "https://aura-data-analyst-agent.vercel.app/",
   "type": "module",
   "scripts": {
     "dev": "vite",
