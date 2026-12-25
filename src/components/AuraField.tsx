@@ -1,124 +1,150 @@
 import { useEffect, useRef, useState } from "react";
 
-export function AuraField() {
-  const surface = useRef<HTMLCanvasElement>(null);
-  const [paused, setPaused] = useState(false);
-  const clock = useRef(0);
+const shapes = ["Knot", "Orbit", "Helix"];
+const { sin, cos, PI } = Math;
+const tau = PI * 2;
 
-  useEffect(() => {
-    const canvas = surface.current!;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    let w = 0, h = 0, pointer = 0, drift = 0, frame = 0, last = 0;
-    let visible = true;
-
-    function draw(c: CanvasRenderingContext2D) {
-      const t = clock.current;
-      const dark = document.documentElement.dataset.theme === "dark";
-      const small = w < 700;
-      const lines = small ? 24 : 54;
-      c.clearRect(0, 0, w, h);
-      const ink = c.createLinearGradient(0, 0, w, 0);
-      ink.addColorStop(0, dark ? "#77dfc7" : "#168876");
-      ink.addColorStop(.27, dark ? "#72dbad" : "#439778");
-      ink.addColorStop(.6, dark ? "#a2d278" : "#7ca963");
-      ink.addColorStop(1, dark ? "#8beaca" : "#008575");
-      c.strokeStyle = c.fillStyle = ink;
-
-      // Project two twisting ribbons onto the margins of the hero.
-      for (let band = 0; band < 2; band++) {
-        const point = (x: number, strand: number) => {
-          const u = band ? 1 - x : x;
-          const wave = Math.sin(u * 9 + t * .6 + strand * 2);
-          const spine = .93 - .48 * Math.exp(-u * 5) + .09 * wave;
-          const twist = strand * (.08 + .12 * Math.cos(u * 12 - t * .47));
-          const y = spine + twist + drift * (u - .5) * .12;
-          return h * (band ? y - .14 : y);
-        };
-        for (let i = 0; i < lines; i++) {
-          const strand = i / (lines - 1) - .5;
-          c.globalAlpha = (dark ? .48 : .38) * (1 - Math.abs(strand));
-          c.lineWidth = 1.35;
-          c.setLineDash([1.5, 3.5]);
-          c.beginPath();
-          for (let x = 0; x < w + 7; x += 6) c.lineTo(x, point(x / w, strand));
-          c.stroke();
-          if (i % 4) continue;
-          const x = (i * .127 + t * (.034 + i * .0008)) % 1;
-          const pos = band ? 1 - x : x;
-          const y = point(pos, strand);
-          c.globalAlpha = .18;
-          c.beginPath();
-          c.arc(pos * w, y, 7, 0, 2 * Math.PI);
-          c.fill();
-          c.globalAlpha = .96;
-          c.beginPath();
-          c.arc(pos * w, y, 2.5, 0, 2 * Math.PI);
-          c.fill();
-        }
-      }
-      for (let i = 1; i <= (small ? 40 : 120); i++) {
-        const x = (i * .618 % 1) * w + 9 * Math.sin(t * .36 + i);
-        const y = (i * i * .173 % 1) * h + 14 * Math.cos(t * .43 + i);
-        c.globalAlpha = .32 + .26 * Math.sin(t + i);
-        c.fillRect(x, y, 2, 2);
-        if (i % 7 === 0) {
-          c.fillRect(x - 3, y, 8, 1);
-          c.fillRect(x, y - 3, 1, 8);
-        }
+// Each sample has the same index in every shape so that it can move continuously.
+function geometry(shape: number, rings: number, strands: number) {
+  const points = new Float32Array(rings * strands * 3);
+  for (let i = 0; i < rings; i++) {
+    const u = tau * i / rings;
+    for (let j = 0; j < strands; j++) {
+      const v = tau * j / strands;
+      const offset = (i * strands + j) * 3;
+      if (shape === 0) {
+        const radius = 1.64 + .73 * cos(3 * u) + .51 * cos(v + u * 3);
+        points[offset] = radius * cos(2 * u);
+        points[offset + 1] = radius * sin(2 * u);
+        points[offset + 2] = .98 * sin(3 * u) + .54 * sin(v + u * 3);
+      } else if (shape === 1) {
+        const radius = 2.08 + .48 * sin(v * 3 + u * 4);
+        points[offset] = radius * cos(u) * cos(v);
+        points[offset + 1] = radius * sin(u) * cos(v);
+        points[offset + 2] = radius * sin(v);
+      } else {
+        const angle = 2 * u + (j % 2) * PI + .5 * cos(v);
+        points[offset] = 1.32 * cos(angle) + .24 * sin(v);
+        points[offset + 1] = (u / PI - 1) * 2.2;
+        points[offset + 2] = 1.32 * sin(angle) + .34 * cos(v);
       }
     }
-    function tick(now: number) {
-      if (now - last >= 32) {
-        clock.current += Math.min(now - last, 64) / 1000;
-        last = now;
-        drift += (pointer - drift) * .055;
-        draw(ctx!);
+  }
+  return points;
+}
+
+export function AuraField() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [shape, setShape] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const target = useRef(0);
+  const stopped = useRef(false);
+  const redraw = useRef(() => {});
+  useEffect(() => {
+    target.current = shape;
+    stopped.current = paused;
+    redraw.current();
+  }, [shape, paused]);
+
+  useEffect(() => {
+    const el = canvas.current!;
+    if (typeof ResizeObserver === "undefined") return;
+    const context = el.getContext("2d");
+    if (!context) return;
+    const c = context;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const rings = innerWidth < 700 ? 220 : 360;
+    const strands = 64;
+    const models = shapes.map((_, i) => geometry(i, rings, strands));
+    const points = models[0].slice();
+    const colors = ["#2364f7","#2786ff","#57bfff","#c8f4ff","#fff","#ff8156","#ffb18c","#fff0cd"];
+    let angle = -.22, tilt = .36, time = 0, last = 0, frame = 0, visible = true;
+    let drag: {x:number;y:number} | null = null;
+    function draw(now: number) {
+      const animate = visible && !document.hidden && !motion.matches && !stopped.current;
+      if (animate) frame = requestAnimationFrame(draw);
+      if (animate && last && now - last < 32) return;
+      const step = last ? Math.min(50, now - last) : 0;
+      last = now;
+      if (animate && !drag) time += step / 1000;
+      const a = angle + time * .16;
+      const b = tilt + .25 * sin(time * .45);
+      const ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b);
+      const center = el.width / 2;
+      const scale = center / 3.52;
+      const goal = models[target.current];
+      c.clearRect(0, 0, el.width, el.height);
+      c.globalCompositeOperation = "lighter";
+      const mix = animate ? .115 : 1;
+      for (let i = 0; i < points.length; i += 3) {
+        for (let k = i; k < i + 3; k++) points[k] += (goal[k] - points[k]) * mix;
+        const x = points[i], y = points[i+1], z = points[i+2];
+        const depth = y * sb + z * cb;
+        const height = y * cb - z * sb;
+        const lens = scale * 9 / (9 - depth);
+        const px = center + (x * ca - height * sa) * lens;
+        const py = center + (height * ca + x * sa) * lens;
+        const j = (i / 3) % strands;
+        const pulse = sin(2 * tau * i / points.length - time * 1.4 + j * .06);
+        const edge = j % 12 === 0;
+        const hot = j > 46 && j < 56;
+        const bright = pulse > .86;
+        c.fillStyle = colors[hot ? (bright ? 7 : edge ? 6 : 5) : edge ? 3 : bright ? 2 : j < 30 ? 0 : 1];
+        const size = Math.max(1, lens * (edge ? .018 : .011) * (bright ? 1.35 : 1));
+        c.globalAlpha = Math.min(1,Math.max(.08,.43 + depth * .18 + (edge ? .29 : 0)));
+        c.fillRect(px, py, size, size);
+        if (bright && edge) {
+          c.globalAlpha = .065;
+          c.fillRect(px-size,py-size,size*3,size*3);
+        }
       }
-      frame = requestAnimationFrame(tick);
     }
     function refresh() {
       cancelAnimationFrame(frame);
-      draw(ctx!);
-      if (visible && !document.hidden && !paused && !motion.matches) frame = requestAnimationFrame(tick);
+      last = 0;
+      draw(performance.now());
     }
+    redraw.current = refresh;
     const resize = new ResizeObserver(() => {
-      const scale = Math.min(devicePixelRatio, 1.5);
-      w = canvas.clientWidth;
-      h = canvas.clientHeight;
-      canvas.width = w * scale;
-      canvas.height = h * scale;
-      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      el.width = el.height = Math.round(el.clientWidth * Math.min(2, devicePixelRatio));
       refresh();
     });
-    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; refresh(); });
-    const theme = new MutationObserver(refresh);
-    const move = (event: PointerEvent) => { pointer = event.clientY / innerHeight * 2 - 1; };
-    resize.observe(canvas);
-    observer.observe(canvas);
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    window.addEventListener("pointermove", move);
-    document.addEventListener("visibilitychange", refresh);
-    motion.addEventListener("change", refresh);
+    const watch = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; refresh(); });
+    function start(e: PointerEvent) {
+      el.setPointerCapture(e.pointerId);
+      drag = {x:e.clientX, y:e.clientY};
+    }
+    function move(e: PointerEvent) {
+      if (!drag) return;
+      angle += (e.clientX - drag.x) * .01;
+      tilt += (e.clientY - drag.y) * .01;
+      drag = {x:e.clientX, y:e.clientY};
+      refresh();
+    }
+    function end() { drag = null; }
+    resize.observe(el);
+    watch.observe(el);
+    el.addEventListener("pointerdown",start);
+    el.addEventListener("pointermove",move);
+    el.addEventListener("lostpointercapture",end);
+    document.addEventListener("visibilitychange",refresh);
+    motion.addEventListener("change",refresh);
     return () => {
       cancelAnimationFrame(frame);
       resize.disconnect();
-      observer.disconnect();
-      theme.disconnect();
-      window.removeEventListener("pointermove", move);
-      document.removeEventListener("visibilitychange", refresh);
-      motion.removeEventListener("change", refresh);
+      watch.disconnect();
+      el.removeEventListener("pointerdown",start);
+      el.removeEventListener("pointermove",move);
+      el.removeEventListener("lostpointercapture",end);
+      document.removeEventListener("visibilitychange",refresh);
+      motion.removeEventListener("change",refresh);
     };
-  }, [paused]);
-
-  const label = paused ? "Play background animation" : "Pause background animation";
-  return <>
-    <canvas className="aura-field" aria-hidden="true" ref={surface}/>
-    <button className="aura-motion" aria-label={label} title={label} onClick={() => setPaused(!paused)}>
-      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
-        <path d={paused ? "M4 2L14 8L4 14Z" : "M3 2H6V14H3ZM10 2H13V14H10Z"}/>
-      </svg>
-    </button>
-  </>;
+  }, []);
+  return <div className="sculpture">
+    <canvas ref={canvas} aria-label="Abstract 3D sculpture. Drag to rotate."/>
+    <div className="shape-controls" role="group" aria-label="Animation shape">
+      {shapes.map((name,i) => <button key={name} aria-pressed={i===shape} onClick={()=>setShape(i)}>{name}</button>)}
+      <button className="motion-control" aria-label={paused ? "Play animation" : "Pause animation"} onClick={()=>setPaused(!paused)}>{paused ? "▶" : "Ⅱ"}</button>
+    </div>
+  </div>;
 }

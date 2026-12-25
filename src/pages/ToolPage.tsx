@@ -236,11 +236,12 @@ export function ToolPage() {
     <div className="workspace-shell workspace-route-enter" data-loaded={Boolean(csv.data)} data-sidebar={sidebarOpen ? "open" : "closed"}>
       <div inert={compact && sidebarOpen}><WorkspaceHeader onToggle={() => setSidebarOpen((open) => !open)} sidebarExpanded={sidebarOpen}/></div>
       <div className="workspace-body" style={{"--panel-width":panelWidth+"px"} as CSSProperties}>
+        {!compact && csv.data && <nav className="tool-rail" aria-label="Workspace">{navigation}</nav>}
         {sidebarOpen && <button tabIndex={-1} className="workspace-backdrop" aria-label="Close sidebar" onClick={() => setSidebarOpen(false)}/>}
         {sidebarOpen && (
           <aside ref={sidebar} tabIndex={-1} role={compact ? "dialog" : undefined} aria-modal={compact || undefined} id="workspace-dataset-sidebar" className="workspace-sidebar" aria-label="Dataset navigation">
             {compact && <button className="workspace-small-button m-3" onClick={() => setSidebarOpen(false)}>Close panel</button>}
-            {!compact && csv.data && <nav className="desk-nav" aria-label="Workspace">{navigation}</nav>}
+
             <WorkspaceSidebar key={uploadedFile ? `${uploadedFile.name}-${uploadedFile.lastModified}` : "empty"} data={csv.data} turns={ask.turns} isSample={isSampleData} onReset={handleReset} onPreview={() => { setView("preview"); if (!window.matchMedia("(min-width: 1024px)").matches) setSidebarOpen(false); }} onJump={handleJump} busy={resetDisabled}/>
           </aside>
         )}
@@ -255,18 +256,39 @@ export function ToolPage() {
               <option value="lab">Combine datasets</option>
               <option value="dashboard">Dashboard ({pins.length})</option>
             </select>}
-            {compact || !sidebarOpen ? navigation : <h1 className="view-heading">{viewLabels[view]}</h1>}
+            {!compact && <h1 className="view-heading">{viewLabels[view]}</h1>}
+            {csv.data && <span className="active-file">{csv.data.fileName}</span>}
             {ask.isBusy ? <button className="workspace-small-button" onClick={ask.stop}>Stop</button> : csv.data && <div className="engine-state flex gap-2 items-center shrink-0 text-xs text-[var(--color-text-muted)]" role="status">
               <span className={`workspace-status-dot ${duckDb.isTableReady ? "ready" : ""}`}/>
               {duckDb.tableError ? "Engine unavailable" : duckDb.isTableReady ? "Ready" : "Preparing"}
             </div>}
           </div>
+          {csv.data && (
+            <div className="workspace-composer" hidden={view !== "analysis"}>
+              <div className="workspace-composer-inner">
+                <div className="flex items-center gap-x-2 gap-y-2 flex-wrap justify-between mb-2.5">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <ProviderSelector value={ask.provider} onChange={ask.setProvider} disabled={isBusy}/>
+                    <DevModeToggle devMode={devMode.devMode} onChange={devMode.setDevMode}/>
+                    {devMode.devMode && <button className="workspace-small-button" onClick={() => metricsDialog.current?.showModal()}>Metrics</button>}
+                    <dialog className="proof-drawer" ref={metricsDialog} aria-label="Session metrics">
+                      <button onClick={() => metricsDialog.current?.close()}>Close</button>
+                      {devMode.devMode && <Observability metrics={ask.metrics} turns={ask.turns}/>}
+                    </dialog>
+                  </div>
+                  {ask.turns.some((t) => t.stage === "done") && <button type="button" onClick={handleExportConversation} className="workspace-small-button flex items-center gap-1.5"><WorkspaceIcon name="download" width={14} height={14}/> Export chat</button>}
+                </div>
+                <AskBar key={uploadedFile ? `${uploadedFile.name}-${uploadedFile.lastModified}` : "empty"} onAsk={handleAsk} isBusy={isBusy} cooldownUntil={ask.cooldownUntil}/>
+                <div className="workspace-privacy-note flex flex-wrap justify-center gap-x-4 gap-y-1"><label><input type="checkbox" checked={Boolean(ask.shareDataContext)} disabled={isBusy} onChange={e => ask.setShareDataContext(e.target.checked)}/> Share sample values and results with AI</label>{ask.canSaveHistory && <label><input type="checkbox" checked={ask.saveHistory} disabled={isBusy} onChange={e => ask.setSaveHistory(e.target.checked)}/> Save analysis history to account</label>}<span>Files stay local. AI requests include questions and column names.</span>{ask.canSaveHistory && ask.historyStatus && <span role="status">{ask.historyStatus}</span>}</div>
+              </div>
+            </div>
+          )}
           <div className="workspace-scroll-region">
           <div className="workspace-scroll" ref={listRef} onScroll={updateLatestVisibility}>
             <div className="workspace-content" ref={contentRef}>
               {!csv.data && (
                 <section className="workspace-welcome hero-enter upload-welcome">
-                  <img alt="" src="/favicon.svg" width="44" height="44"/>
+                  <WorkspaceIcon name="layers" width={42} height={42}/>
                   <h1 className="workspace-welcome-heading">Start an analysis</h1>
                   <p className="workspace-welcome-description">Import a dataset or try the sales example.</p>
                   <div className="w-full mt-7"><FileUpload onFileSelected={(file) => loadFile(file, false)} onSampleSelected={(file) => loadFile(file, true)} isLoading={csv.isLoading || duckDb.isLoadingTable}/></div>
@@ -347,26 +369,6 @@ export function ToolPage() {
           </div>
           {view === "analysis" && ask.turns.length > 0 && showLatest && <button type="button" className="workspace-latest-button" onClick={scrollToLatest}><WorkspaceIcon name="chevron" width={16} height={16}/> Latest response</button>}
           </div>
-          {csv.data && (
-            <div className="workspace-composer" hidden={view !== "analysis"}>
-              <div className="workspace-composer-inner">
-                <div className="flex items-center gap-x-2 gap-y-2 flex-wrap justify-between mb-2.5">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <ProviderSelector value={ask.provider} onChange={ask.setProvider} disabled={isBusy}/>
-                    <DevModeToggle devMode={devMode.devMode} onChange={devMode.setDevMode}/>
-                    {devMode.devMode && <button className="workspace-small-button" onClick={() => metricsDialog.current?.showModal()}>Metrics</button>}
-                    <dialog className="proof-drawer" ref={metricsDialog} aria-label="Session metrics">
-                      <button onClick={() => metricsDialog.current?.close()}>Close</button>
-                      {devMode.devMode && <Observability metrics={ask.metrics} turns={ask.turns}/>}
-                    </dialog>
-                  </div>
-                  {ask.turns.some((t) => t.stage === "done") && <button type="button" onClick={handleExportConversation} className="workspace-small-button flex items-center gap-1.5"><WorkspaceIcon name="download" width={14} height={14}/> Export chat</button>}
-                </div>
-                <AskBar key={uploadedFile ? `${uploadedFile.name}-${uploadedFile.lastModified}` : "empty"} onAsk={handleAsk} isBusy={isBusy} cooldownUntil={ask.cooldownUntil}/>
-                <div className="workspace-privacy-note flex flex-wrap justify-center gap-x-4 gap-y-1"><label><input type="checkbox" checked={Boolean(ask.shareDataContext)} disabled={isBusy} onChange={e => ask.setShareDataContext(e.target.checked)}/> Share sample values and results with AI</label>{ask.canSaveHistory && <label><input type="checkbox" checked={ask.saveHistory} disabled={isBusy} onChange={e => ask.setSaveHistory(e.target.checked)}/> Save analysis history to account</label>}<span>Files stay local. AI requests include questions and column names.</span>{ask.canSaveHistory && ask.historyStatus && <span role="status">{ask.historyStatus}</span>}</div>
-              </div>
-            </div>
-          )}
         </main>
       </div>
     </div>

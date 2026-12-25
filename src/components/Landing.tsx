@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { AuraField } from "./AuraField";
 import { SalesPreview } from "./SalesPreview";
 import { AdvancedShowcase } from "./AdvancedShowcase";
@@ -13,17 +14,32 @@ import { WorkspaceIcon } from "./WorkspaceIcon";
 interface LandingProps { onTryDemo: () => void; }
 
 export function Landing({ onTryDemo }: LandingProps) {
+  const prompt = useRef<HTMLDialogElement>(null);
   return (
     <main className="landing-main">
-      <section className="launch-grid">
-        <AuraField/>
-        <div>
-          <h1>From spreadsheet <em>to insight.</em></h1>
-          <p>Ask a question in plain English. Explore the chart and check the numbers.</p>
-          <AgentPrompt open={onTryDemo}/>
+      <section className="launch-stage">
+        <div className="stage-copy">
+          <h1>From<br/> spreadsheet<br/> <em>to insight.</em></h1>
+          <p>Ask questions about your data in plain English. Get interactive charts and calculations you can check.</p>
+          <div className="stage-buttons">
+            <button onClick={()=>{
+              prompt.current?.showModal();
+              prompt.current?.querySelector("textarea")?.focus();
+            }}>Start analyzing <WorkspaceIcon name="arrow" width={19}/></button>
+            <a href="#sample-report"><WorkspaceIcon name="bar" width={17}/> Explore sample</a>
+          </div>
         </div>
+        <AuraField/>
       </section>
-      <SalesPreview open={onTryDemo}/>
+      <dialog ref={prompt} className="quick-launch" aria-label="Start analyzing">
+        <header><h2>Start analyzing</h2><button aria-label="Close" onClick={()=>prompt.current?.close()}><WorkspaceIcon name="close"/></button></header>
+        <p>Attach a CSV, Excel or JSON file, or ask about the sample sales data.</p>
+        <AgentPrompt open={onTryDemo}/>
+      </dialog>
+      <div id="sample-report" className="sample-report">
+        <div><h2>Explore the sample</h2><p>Compare sales across regions and products, then open the dataset to ask your own questions.</p></div>
+        <SalesPreview open={onTryDemo}/>
+      </div>
       <AdvancedShowcase open={onTryDemo}/>
       <section id="demo" aria-label="Interactive example"><TerminalDemo/></section>
       <section id="features" className="landing-section">
@@ -46,7 +62,7 @@ export function Landing({ onTryDemo }: LandingProps) {
           <p>Export the conversation or save the dashboard as a PDF before refreshing or replacing your dataset. Pins last for this session.</p></details>
       </section>
       <section className="landing-tech"><Reveal><TechStackBadges/></Reveal></section>
-      <Reveal><section className="landing-cta"><div className="landing-cta-glow" aria-hidden="true"/><div className="landing-cta-content"><img src="/favicon.svg" width="42" height="42" alt=""/><h2>What will you <span>ask first?</span></h2><p>Bring your own dataset or explore the included sales data.</p><button onClick={onTryDemo} className="landing-primary">Start analyzing <WorkspaceIcon name="arrow" width={19} height={19}/></button></div></section></Reveal>
+      <Reveal><section className="landing-cta"><div className="landing-cta-glow" aria-hidden="true"/><div className="landing-cta-content"><img src="/favicon.svg" width="42" height="42" alt=""/><h2>What will you <span>ask first?</span></h2><p>Bring your own dataset or explore the included sales data.</p><button onClick={onTryDemo} className="landing-primary">Launch workspace <WorkspaceIcon name="arrow" width={19} height={19}/></button></div></section></Reveal>
     </main>
   );
 }

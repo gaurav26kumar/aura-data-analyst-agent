@@ -93,7 +93,7 @@ export function ResultPanel({ result: source, spec, forceTable, question, pinned
         </select>}
         {source.rows.length > 1 && <input type="search" aria-label="Filter result rows" placeholder="Filter rows…" value={search} onChange={e => setSearch(e.target.value)}/>}
         {(view !== "pie" && view !== "table") && <select aria-label="Chart color" value={color} onChange={e => setColor(e.target.value)}>
-          <option value="">Forest</option><option value="#4658e6">Indigo</option><option value="#0d998b">Teal</option><option value="#3885ed">Blue</option><option value="#db687e">Rose</option>
+          <option value="">Azure</option><option value="#4658e6">Indigo</option><option value="#0d998b">Teal</option><option value="#3885ed">Blue</option><option value="#db687e">Rose</option>
         </select>}
         <button className="analysis-action" onClick={() => { setExpanded(true); dialog.current?.showModal(); }}>Expand</button>
         {onPin && <button className="analysis-action" title="Pins last until refresh or dataset replacement" aria-pressed={pinned} disabled={!pinned && !result.rows.length}

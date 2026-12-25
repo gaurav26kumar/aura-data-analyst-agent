@@ -25,7 +25,7 @@ export function ResultChart({ spec, result, accentColor }: { accentColor?: strin
   const motion = !useSyncExternalStore(subscribeMotion, reducedMotion, () => true);
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const palette = PIE_COLORS[theme];
-  const accent = accentColor || (dark ? "#7ad9b8" : "#087967");
+  const accent = accentColor || (dark ? "#83bcff" : "#3168e9");
   const text = dark ? "#a5adc1" : "#62697b";
   const foreground = dark ? "#f1f3fb" : "#161925";
   const surface = dark ? "#151822" : "#ffffff";
