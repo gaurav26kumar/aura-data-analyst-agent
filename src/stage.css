@@ -35,11 +35,10 @@
 .sculpture{position:relative;display:grid;place-items:center;min-width:0;align-self:stretch}
 .sculpture canvas{position:absolute;width:min(116%,78svh,800px);max-width:none;aspect-ratio:1;top:45%;left:54%;transform:translate(-50%,-50%);cursor:grab;touch-action:pan-y}
 .sculpture canvas:active{cursor:grabbing}
-.shape-controls{position:absolute;bottom:5%;left:54%;transform:translateX(-50%);display:flex;gap:3px;background:#080d19c9;border:1px solid #ffffff24;border-radius:30px;padding:4px;backdrop-filter:blur(12px)}
-.shape-controls button {font-size:12px;font-weight:500;padding:8px 16px;border-radius:22px;color:#abb7cd}
-.shape-controls button[aria-pressed=true],.shape-controls button:hover {background:#ffffff20;color:white}
-.shape-controls .motion-control{width:36px;padding:0;color:white}
-@media(prefers-reduced-motion:reduce){.shape-controls .motion-control{display:none}}
+.orbit-caption{position:absolute;bottom:4%;left:54%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;white-space:nowrap;font-size:13px;color:#c0cde3;user-select:none}
+.orbit-caption .motion-control{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid currentColor}
+.orbit-caption .motion-control:hover{background:#699aff33}
+@media(prefers-reduced-motion:reduce){.orbit-caption .motion-control{display:none}}
 .quick-launch{margin:auto;background:var(--color-surface);color:var(--ink);padding:clamp(16px,4vw,34px);width:min(650px,94vw);border:1px solid var(--rule);border-radius:21px}
 .quick-launch::backdrop{background:#030819aa;backdrop-filter:blur(9px)}
 .quick-launch header{display:flex;align-items:center;justify-content:space-between}
@@ -103,8 +102,7 @@
  .stage-buttons>*{font-size:13px;padding:13px 14px;gap:7px}
  .sculpture{height:clamp(340px,94vw,510px)}
  .sculpture canvas{top:45%;left:50%;width:min(106%,480px)}
- .shape-controls{left:50%;bottom:18px}
- .shape-controls button{padding:7px 14px}
+ .orbit-caption{left:50%;bottom:14px;gap:6px;font-size:clamp(11px,3vw,13px)}
  .landing-main>.launch-stage:before{mask-image:linear-gradient(transparent 30%,black)}
  .active-file{display:none}
  .workspace-shell .workspace-composer{padding:8px}
@@ -138,4 +136,59 @@
 @media(max-height:560px) {
  .workspace-shell .workspace-composer{max-height:35dvh;overflow:auto}
  .tool-rail .workspace-tab{min-height:54px}
+}
+
+/* The header and hero share the theme selected in the workspace. */
+[data-theme=light] .flagship-home :is(.landing-nav-wrap,.launch-stage){
+  --ink:#081631;--color-text:#081631;--color-text-muted:#415575;--color-accent:#2156d5;
+  color:var(--ink);background:#f7faff;border-color:#d9e4f4;
+}
+[data-theme=light] .flagship-home .launch-stage{
+  background:radial-gradient(ellipse 50% 78% at 77% 44%,#d0e4ff,transparent 87%),#f7faff
+}
+[data-theme=light] .launch-stage:before{background-image:radial-gradient(#7191cc5c .9px,transparent 1px)}
+[data-theme=light] .stage-copy h1{color:var(--ink)}
+[data-theme=light] .stage-copy em{background-image:linear-gradient(102deg,#214ad7,#0870bb)}
+[data-theme=light] :is(.stage-copy p,.orbit-caption,.flagship-home .landing-nav .clay){color:#405579}
+[data-theme=light] .stage-buttons button,[data-theme=light] .flagship-home .landing-nav .landing-nav-cta{color:white;background:#174eda}
+[data-theme=light] .stage-buttons a{background:#ffffff9c;border-color:#bdcdec;color:#142852}
+[data-theme=light] .flagship-home .landing-cta{background:#e3eeff}
+[data-theme=light] .flagship-home .landing-cta :is(h2,span,p){color:var(--ink)}
+[data-theme=light] .flagship-home .landing-cta .landing-primary{background:var(--action);color:white}
+.flagship-home .landing-nav .theme-toggle {border:1px solid #849aca59;background:#88a3e814}
+.flagship-home .landing-nav .theme-toggle:hover {background:#88a3e838}
+@media(prefers-reduced-motion:no-preference){
+  html[data-theme-transition=true]::view-transition-new(root){animation-duration:.7s;animation-timing-function:cubic-bezier(.33,.02,.18,1)}
+  .stage-copy>* {animation:stage-in .68s cubic-bezier(.18,.78,.24,1) backwards}
+  .stage-copy p {animation-delay:.09s}
+  .stage-buttons {animation-delay:.17s}
+  .sculpture canvas {animation:orbit-in 1s ease-out backwards}
+  @keyframes stage-in {from{opacity:0;transform:translateY(22px)}}
+  @keyframes orbit-in {from{opacity:0;transform:translate(-50%,-50%) scale(.82) rotate(-16deg)}}
+  @supports (animation-timeline:view()){
+    .landing-main :is(.sample-report,.showcase-frame,.hero-demo-stage,.aura-faq,.landing-tech){
+      animation:stage-in linear both;animation-timeline:view();animation-range:entry 0% entry 30%;
+    }
+    .landing-nav-wrap:after{
+      content:"";position:absolute;bottom:-1px;left:0;width:100%;height:2px;
+      background:linear-gradient(90deg,#3c6aff,#53c1ff);transform-origin:left;
+      animation:page-progress linear both;animation-timeline:scroll(root);
+    }
+    @keyframes page-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  }
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  :is(.sales-preview,.showcase-frame,.prism-card,.feature-sheet,.landing-pipeline,.landing-cta,.aura-faq details,.feature-menu button,.pipeline-step,.showcase-tabs button,.upload-zone,.upload-sample,.board-grid article,.studio-section,.workspace-dataset-card,.analysis-answer){
+    transition:translate .26s ease,box-shadow .26s ease,border-color .26s ease,background-color .26s ease;
+  }
+  body :is(.sales-preview,.showcase-frame,.prism-card,.feature-sheet,.landing-pipeline,.landing-cta,.upload-zone,.upload-sample,.board-grid article,.studio-section,.workspace-dataset-card,.analysis-answer):hover{
+    translate:0 -4px;border-color:#568aff88;box-shadow:0 14px 38px -15px #255ccc40,0 0 0 1px #5484fa26;
+  }
+  :is(.feature-menu button,.pipeline-step,.showcase-tabs button,.aura-faq details):hover{
+    translate:0 -2px;background-color:var(--color-accent-soft);border-color:var(--color-accent)
+  }
+  .sales-row i{transition:filter .2s,scale .2s}
+  .sales-row:hover i{scale:1 1.22;filter:saturate(1.45)}
+  .theme-toggle svg{transition:transform .4s}
+  .theme-toggle:hover svg{transform:rotate(24deg)}
 }

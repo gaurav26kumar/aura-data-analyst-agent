@@ -1,33 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 
-const shapes = ["Knot", "Orbit", "Helix"];
+import { WorkspaceIcon } from "./WorkspaceIcon";
 const { sin, cos, PI } = Math;
 const tau = PI * 2;
 
-// Each sample has the same index in every shape so that it can move continuously.
-function geometry(shape: number, rings: number, strands: number) {
+function orbit(rings: number, strands: number) {
   const points = new Float32Array(rings * strands * 3);
   for (let i = 0; i < rings; i++) {
     const u = tau * i / rings;
     for (let j = 0; j < strands; j++) {
       const v = tau * j / strands;
       const offset = (i * strands + j) * 3;
-      if (shape === 0) {
-        const radius = 1.64 + .73 * cos(3 * u) + .51 * cos(v + u * 3);
-        points[offset] = radius * cos(2 * u);
-        points[offset + 1] = radius * sin(2 * u);
-        points[offset + 2] = .98 * sin(3 * u) + .54 * sin(v + u * 3);
-      } else if (shape === 1) {
-        const radius = 2.08 + .48 * sin(v * 3 + u * 4);
-        points[offset] = radius * cos(u) * cos(v);
-        points[offset + 1] = radius * sin(u) * cos(v);
-        points[offset + 2] = radius * sin(v);
-      } else {
-        const angle = 2 * u + (j % 2) * PI + .5 * cos(v);
-        points[offset] = 1.32 * cos(angle) + .24 * sin(v);
-        points[offset + 1] = (u / PI - 1) * 2.2;
-        points[offset + 2] = 1.32 * sin(angle) + .34 * cos(v);
-      }
+      const radius = 2.08 + .48 * sin(v * 3 + u * 4);
+      points[offset] = radius * cos(u) * cos(v);
+      points[offset + 1] = radius * sin(u) * cos(v);
+      points[offset + 2] = radius * sin(v);
     }
   }
   return points;
@@ -35,16 +22,13 @@ function geometry(shape: number, rings: number, strands: number) {
 
 export function AuraField() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [shape, setShape] = useState(0);
   const [paused, setPaused] = useState(false);
-  const target = useRef(0);
   const stopped = useRef(false);
   const redraw = useRef(() => {});
   useEffect(() => {
-    target.current = shape;
     stopped.current = paused;
     redraw.current();
-  }, [shape, paused]);
+  }, [paused]);
 
   useEffect(() => {
     const el = canvas.current!;
@@ -55,9 +39,9 @@ export function AuraField() {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const rings = innerWidth < 700 ? 220 : 360;
     const strands = 64;
-    const models = shapes.map((_, i) => geometry(i, rings, strands));
-    const points = models[0].slice();
-    const colors = ["#2364f7","#2786ff","#57bfff","#c8f4ff","#fff","#ff8156","#ffb18c","#fff0cd"];
+    const points = orbit(rings, strands);
+    const daylight = ["#1742ce","#1b5be8","#00769f","#08288b","#123076","#f06229","#df5420","#9c3416"];
+    const night = ["#2364f7","#2786ff","#57bfff","#c8f4ff","#fff","#ff8156","#ffb18c","#fff0cd"];
     let angle = -.22, tilt = .36, time = 0, last = 0, frame = 0, visible = true;
     let drag: {x:number;y:number} | null = null;
     function draw(now: number) {
@@ -72,12 +56,11 @@ export function AuraField() {
       const ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b);
       const center = el.width / 2;
       const scale = center / 3.52;
-      const goal = models[target.current];
+      const dark = document.documentElement.dataset.theme === "dark";
+      const colors = dark ? night : daylight;
       c.clearRect(0, 0, el.width, el.height);
-      c.globalCompositeOperation = "lighter";
-      const mix = animate ? .115 : 1;
+      c.globalCompositeOperation = dark ? "lighter" : "source-over";
       for (let i = 0; i < points.length; i += 3) {
-        for (let k = i; k < i + 3; k++) points[k] += (goal[k] - points[k]) * mix;
         const x = points[i], y = points[i+1], z = points[i+2];
         const depth = y * sb + z * cb;
         const height = y * cb - z * sb;
@@ -111,17 +94,20 @@ export function AuraField() {
     });
     const watch = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; refresh(); });
     function start(e: PointerEvent) {
+      if (!e.isPrimary || e.button !== 0) return;
       el.setPointerCapture(e.pointerId);
       drag = {x:e.clientX, y:e.clientY};
     }
     function move(e: PointerEvent) {
-      if (!drag) return;
+      if (!drag || !e.isPrimary) return;
       angle += (e.clientX - drag.x) * .01;
       tilt += (e.clientY - drag.y) * .01;
       drag = {x:e.clientX, y:e.clientY};
       refresh();
     }
     function end() { drag = null; }
+    const theme = new MutationObserver(refresh);
+    theme.observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
     resize.observe(el);
     watch.observe(el);
     el.addEventListener("pointerdown",start);
@@ -131,6 +117,7 @@ export function AuraField() {
     motion.addEventListener("change",refresh);
     return () => {
       cancelAnimationFrame(frame);
+      theme.disconnect();
       resize.disconnect();
       watch.disconnect();
       el.removeEventListener("pointerdown",start);
@@ -141,10 +128,12 @@ export function AuraField() {
     };
   }, []);
   return <div className="sculpture">
-    <canvas ref={canvas} aria-label="Abstract 3D sculpture. Drag to rotate."/>
-    <div className="shape-controls" role="group" aria-label="Animation shape">
-      {shapes.map((name,i) => <button key={name} aria-pressed={i===shape} onClick={()=>setShape(i)}>{name}</button>)}
-      <button className="motion-control" aria-label={paused ? "Play animation" : "Pause animation"} onClick={()=>setPaused(!paused)}>{paused ? "▶" : "Ⅱ"}</button>
+    <canvas ref={canvas} aria-label="Orbit, an interactive sphere of particles" aria-describedby="orbit-tip"/>
+    <div className="orbit-caption">
+      <span id="orbit-tip">hold and drag for more fun and exploration</span>
+      <button className="motion-control" aria-label={paused ? "Play animation" : "Pause animation"} onClick={()=>setPaused(!paused)}>
+        <WorkspaceIcon name={paused ? "play" : "pause"} width={14} height={14}/>
+      </button>
     </div>
   </div>;
 }
