@@ -63,18 +63,28 @@ export function ToolPage() {
     return () => wide.removeEventListener?.("change", resize);
   }, []);
 
+  const workspace = useRef<HTMLElement>(null);
+  const [focusRequest, setFocusRequest] = useState(0);
+
+  function focusQuestion() {
+    if (compact) setSidebarOpen(false);
+    setView("analysis");
+    setFocusRequest(request => request + 1);
+  }
+
+  const handleFocusShortcut = useEffectEvent((event: KeyboardEvent) => {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey ||
+        event.key.toLowerCase() !== "k" || event.isComposing) return;
+    if (document.querySelector("dialog[open]")) return;
+    event.preventDefault();
+    if (!event.repeat) focusQuestion();
+  });
+
   useEffect(() => {
-    function focusQuestion(event: KeyboardEvent) {
-      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k" || !csv.data) return;
-      if (document.querySelector("dialog[open]")) return;
-      event.preventDefault();
-      if (compact) setSidebarOpen(false);
-      setView("analysis");
-      requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>(".analysis-composer-input")?.focus());
-    }
-    window.addEventListener("keydown", focusQuestion);
-    return () => window.removeEventListener("keydown", focusQuestion);
-  }, [compact, csv.data]);
+    function onKeyDown(event: KeyboardEvent) { handleFocusShortcut(event); }
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, []);
 
   const [launchQuestion, setLaunchQuestion] = useState("");
   const pendingQuestion = ask.turns.length === 0 ? launchQuestion : "";
@@ -193,6 +203,13 @@ export function ToolPage() {
     };
   }, [sidebarOpen, compact]);
 
+  useEffect(() => {
+    if (!focusRequest) return;
+    workspace.current?.querySelector<HTMLElement>(
+      ".analysis-composer-input, .upload-zone-button"
+    )?.focus();
+  }, [focusRequest]);
+
   function handleAsk(question: string) {
     setJumpTarget(null);
     return ask.ask(question);
@@ -221,7 +238,6 @@ export function ToolPage() {
     if (csv.data) downloadConversationReport(ask.turns, csv.data.fileName, devMode.devMode);
   }
 
-  const viewLabels = { analysis: "Analysis", preview: "Explore data", studio: "Prepare & analyze", lab: "Combine datasets", dashboard: "Dashboard" };
   const navigation = (
     <div className="flex items-center gap-1 min-w-0" role="group" aria-label="Workspace view">
               <button aria-pressed={view === "analysis"} className="workspace-tab" onClick={() => setView("analysis")}><WorkspaceIcon name="chat" width={16}/><span>Ask</span></button>
@@ -234,9 +250,8 @@ export function ToolPage() {
 
   return (
     <div className="workspace-shell workspace-route-enter" data-loaded={Boolean(csv.data)} data-sidebar={sidebarOpen ? "open" : "closed"}>
-      <div inert={compact && sidebarOpen}><WorkspaceHeader onToggle={() => setSidebarOpen((open) => !open)} sidebarExpanded={sidebarOpen}/></div>
+      <div inert={compact && sidebarOpen}><WorkspaceHeader onFocusQuestion={focusQuestion} datasetLoaded={Boolean(csv.data)} onToggle={() => setSidebarOpen((open) => !open)} sidebarExpanded={sidebarOpen}/></div>
       <div className="workspace-body" style={{"--panel-width":panelWidth+"px"} as CSSProperties}>
-        {!compact && csv.data && <nav className="tool-rail" aria-label="Workspace">{navigation}</nav>}
         {sidebarOpen && <button tabIndex={-1} className="workspace-backdrop" aria-label="Close sidebar" onClick={() => setSidebarOpen(false)}/>}
         {sidebarOpen && (
           <aside ref={sidebar} tabIndex={-1} role={compact ? "dialog" : undefined} aria-modal={compact || undefined} id="workspace-dataset-sidebar" className="workspace-sidebar" aria-label="Dataset navigation">
@@ -246,7 +261,7 @@ export function ToolPage() {
           </aside>
         )}
         {sidebarOpen && !compact && <PanelDivider width={panelWidth} setWidth={setPanelWidth}/>}
-        <main inert={compact && sidebarOpen} className="workspace-main">
+        <main ref={workspace} inert={compact && sidebarOpen} className="workspace-main" data-view={view}>
           <div className="workspace-toolbar" hidden={!csv.data}>
             {compact && csv.data && <select className="mobile-views" aria-label="Switch view" value={view}
               onChange={event => setView(event.target.value as typeof view)}>
@@ -256,7 +271,7 @@ export function ToolPage() {
               <option value="lab">Combine datasets</option>
               <option value="dashboard">Dashboard ({pins.length})</option>
             </select>}
-            {!compact && <h1 className="view-heading">{viewLabels[view]}</h1>}
+            {!compact && <nav className="workspace-modes" aria-label="Workspace">{navigation}</nav>}
             {csv.data && <span className="active-file">{csv.data.fileName}</span>}
             {ask.isBusy ? <button className="workspace-small-button" onClick={ask.stop}>Stop</button> : csv.data && <div className="engine-state flex gap-2 items-center shrink-0 text-xs text-[var(--color-text-muted)]" role="status">
               <span className={`workspace-status-dot ${duckDb.isTableReady ? "ready" : ""}`}/>
@@ -266,6 +281,7 @@ export function ToolPage() {
           {csv.data && (
             <div className="workspace-composer" hidden={view !== "analysis"}>
               <div className="workspace-composer-inner">
+                <h2 className="question-panel-title">Ask Aura</h2>
                 <div className="flex items-center gap-x-2 gap-y-2 flex-wrap justify-between mb-2.5">
                   <div className="flex items-center gap-2 flex-wrap">
                     <ProviderSelector value={ask.provider} onChange={ask.setProvider} disabled={isBusy}/>
@@ -284,6 +300,7 @@ export function ToolPage() {
             </div>
           )}
           <div className="workspace-scroll-region">
+          {csv.data && view === "analysis" && <header className="analysis-feed-heading"><h1>Analysis report</h1><span>{ask.turns.length} {ask.turns.length === 1 ? "question" : "questions"}</span></header>}
           <div className="workspace-scroll" ref={listRef} onScroll={updateLatestVisibility}>
             <div className="workspace-content" ref={contentRef}>
               {!csv.data && (

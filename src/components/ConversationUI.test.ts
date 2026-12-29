@@ -107,10 +107,11 @@ describe("conversation controls", () => {
   it("selects a provider and closes the dropdown", () => {
     const onChange = vi.fn();
     act(() => root.render(createElement(ProviderSelector, { value: "groq", onChange })));
-    const dropdown = host.querySelector("details")!;
-    dropdown.open = true;
+    const picker = host.querySelector("dialog")!;
+    picker.open = true;
+    picker.close = () => { picker.open = false; };
     act(() => Array.from(host.querySelectorAll("button")).find((x) => x.textContent?.includes("Gemini"))!.click());
     expect(onChange).toHaveBeenCalledWith("gemini");
-    expect(dropdown.open).toBe(false);
+    expect(picker.open).toBe(false);
   });
 });

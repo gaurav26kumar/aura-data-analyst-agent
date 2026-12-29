@@ -112,7 +112,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .workspace-error { border:1px solid #c0525244; background:#c0525211; color:var(--color-text); border-radius:10px; padding:12px; font-size:13px; overflow-wrap:anywhere; }
 .workspace-composer { flex:none; padding:12px clamp(12px,3vw,32px) max(10px,env(safe-area-inset-bottom)); border-top:1px solid var(--color-border); background:var(--color-surface); z-index:15; }
 .workspace-composer-inner { max-width:1000px; margin:auto; }
-.workspace-composer .provider-menu { top:auto; bottom:100%; margin-top:0; margin-bottom:8px; max-height:min(300px,45dvh); overflow-y:auto; }
 @media(max-width:1023px) {
   .workspace-sidebar { width:min(320px,85vw); flex-basis:min(320px,85vw); position:absolute; top:64px; bottom:0; z-index:25; box-shadow:var(--shadow); }
   .workspace-body { position:relative; }
@@ -126,7 +125,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .workspace-tab { padding:7px; gap:4px; }
   .workspace-content { padding-top:14px; }
   .workspace-composer { padding-top:8px; }
-  .workspace-composer .provider-menu { width:min(256px,calc(100vw - 32px)); }
 }
 .workspace-search:focus-within { outline:2px solid var(--color-accent); outline-offset:2px; }
 .workspace-warning { font-size:12px; padding:12px; border-radius:10px; border:1px solid #c58a3255; background:#c58a3210; overflow-wrap:anywhere; }
@@ -152,8 +150,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .model-trigger:hover,.dev-toggle:hover { border-color:var(--color-accent); }
 .model-monogram { display:grid; place-items:center; width:24px; height:24px; border-radius:7px; background:var(--color-accent-soft); color:var(--color-accent); font-size:12px; font-weight:600; flex-shrink:0; }
 .model-chevron { transform:rotate(90deg); transition:transform .2s; }
-.provider-dropdown[open] .model-chevron { transform:rotate(-90deg); }
-.model-menu { background:var(--color-surface); border:1px solid var(--color-border); border-radius:12px; box-shadow:var(--shadow); width:min(280px,calc(100vw - 32px)); padding:6px; animation:fade-in-up .18s ease both; }
 .model-option { display:flex; align-items:center; gap:9px; width:100%; min-width:0; text-align:left; padding:9px; border-radius:8px; transition:background .15s; }
 .model-option:hover,.model-option[aria-pressed=true] { background:var(--color-accent-soft); }
 .model-option:disabled { opacity:.5; cursor:not-allowed; }

@@ -59,7 +59,6 @@
 .workspace-shell .workspace-composer[hidden],.workspace-shell .workspace-toolbar[hidden]{display:none}
 .workspace-shell .workspace-toolbar{background:var(--color-surface);border-bottom:1px solid var(--rule);min-height:52px;gap:18px}
 .active-file{flex:1;min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:13px;color:var(--color-text-muted)}
-.workspace-shell .workspace-toolbar .view-heading {font-size:18px;letter-spacing:-.04em}
 .workspace-shell .workspace-composer{padding:15px 3% 0}
 .workspace-shell .workspace-composer-inner{max-width:1060px;background:var(--color-surface);border:1px solid var(--rule);border-radius:14px;padding:0 16px 10px;box-shadow:0 5px 25px #19304b09}
 .workspace-shell .analysis-composer-form{border:0;box-shadow:none;padding:6px 0;margin:0}
@@ -77,12 +76,6 @@
  .workspace-body .workspace-sidebar {order:3;border-left:1px solid var(--rule);border-right:none}
  .workspace-body .panel-divider{order:2}
  .workspace-body .workspace-main{order:1}
- .tool-rail {flex:0 0 100px;background:#080e1d;color:white;padding:14px 8px;overflow-y:auto}
- .tool-rail>[role=group]{flex-direction:column;align-items:stretch;gap:7px}
- .tool-rail .workspace-tab{display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;min-height:77px;text-align:center;font-size:11px;color:#b4c2da;background:none;white-space:normal;line-height:1.3;border-radius:10px;padding:10px 7px}
- .tool-rail .workspace-tab svg{display:block;width:21px;height:21px}
- .tool-rail .workspace-tab:hover{background:#ffffff14}
- .tool-rail .workspace-tab[aria-pressed=true]{background:#285ee3;color:white}
  .workspace-header>button:first-child{order:5}
  .workspace-header .theme-toggle{order:6}
  .workspace-shell .workspace-composer-inner>div:first-child{margin-bottom:4px}
@@ -114,7 +107,6 @@
  .sample-report .sales-body>div{padding:16px}
 }
 @media(max-width:380px){.stage-buttons>*{padding:12px 9px;font-size:12px}.stage-buttons{gap:6px}}
-@media print{.tool-rail{display:none}}
 [data-theme=dark] .landing-main>.launch-stage {background:radial-gradient(ellipse at 76% 42%,#111b37,transparent 54%),#03050a}
 .quick-launch .start-submit{background:var(--action);color:white}
 .flagship-home .showcase-kicker {display:none}
@@ -135,7 +127,6 @@
 }
 @media(max-height:560px) {
  .workspace-shell .workspace-composer{max-height:35dvh;overflow:auto}
- .tool-rail .workspace-tab{min-height:54px}
 }
 
 /* The header and hero share the theme selected in the workspace. */
@@ -191,4 +182,47 @@
   .sales-row:hover i{scale:1 1.22;filter:saturate(1.45)}
   .theme-toggle svg{transition:transform .4s}
   .theme-toggle:hover svg{transform:rotate(24deg)}
+}
+
+/* Keep the model picker in the top layer, above scroll and clipping containers. */
+.model-dialog {
+  margin:auto; width:min(380px,calc(100% - 28px)); max-height:calc(100dvh - 24px);
+  padding:0; overflow:auto; overscroll-behavior:contain; border:1px solid var(--rule);
+  border-radius:15px; background:var(--color-surface); color:var(--ink); box-shadow:0 24px 70px #050a2440;
+}
+.model-dialog::backdrop {background:#0a132970}
+.model-dialog header {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--rule)}
+.model-dialog h2 {font-size:15px;font-weight:650}
+.model-choices {padding:8px}
+.model-choices .model-option {min-height:48px}
+.model-trigger:disabled {opacity:.55;cursor:not-allowed}
+.focus-question kbd {margin-inline-start:5px;color:var(--color-text-muted);font-size:11px}
+.analysis-feed-heading {display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 3%;border-bottom:1px solid var(--rule);background:var(--color-surface)}
+.analysis-feed-heading h1 {font-size:16px;letter-spacing:-.035em;font-weight:650}
+.analysis-feed-heading span {font-size:12px;color:var(--color-text-muted)}
+.question-panel-title {display:none}
+@media(max-width:650px){.focus-question {display:none}}
+@media(min-width:1024px){
+  .workspace-modes {min-width:0}
+  .workspace-modes>div {display:flex;flex-wrap:wrap;gap:3px}
+  .workspace-modes .workspace-tab {display:flex;gap:6px;align-items:center;padding:8px 10px;font-size:12px;white-space:nowrap}
+  .workspace-modes .workspace-tab[aria-pressed=true]{background:var(--color-accent-soft);color:var(--color-accent)}
+  .workspace-shell .workspace-toolbar {padding-inline:14px;gap:10px}
+  .workspace-shell .active-file {text-align:right}
+}
+@media(min-width:1250px){
+  .workspace-main[data-view=analysis]:has(.workspace-composer) {
+    display:grid;grid-template-columns:minmax(250px,.92fr) minmax(0,2.35fr);grid-template-rows:auto minmax(0,1fr);
+  }
+  .workspace-main[data-view=analysis] .workspace-toolbar {grid-column:1/-1}
+  .workspace-shell .workspace-composer {padding:0;overflow:auto;max-height:none;border-right:1px solid var(--rule);background:var(--color-surface)}
+  .workspace-shell .workspace-composer-inner {height:auto;padding:20px 14px;border:0;border-radius:0;box-shadow:none;gap:12px}
+  .question-panel-title {display:block;order:-2;font-size:18px;font-weight:650;letter-spacing:-.035em}
+  .workspace-shell .analysis-composer-form {background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:9px}
+  .workspace-shell .analysis-composer-input {padding-right:0;min-height:96px}
+  .workspace-shell .workspace-composer-inner>div:first-of-type {margin:0}
+}
+@media(min-width:1250px){
+  .workspace-shell .analysis-composer-bottom {position:static;justify-content:flex-end;padding-top:5px}
+  .workspace-shell .workspace-privacy-note {text-align:left}
 }

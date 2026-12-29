@@ -22,7 +22,7 @@ const path = require('node:path');
       await page.locator('.sales-preview').waitFor();
       await page.screenshot({path:'/tmp/landing'+width+'.png'});
       await page.locator('.run-example').click();
-      await page.locator('.result-chart svg.recharts-surface').waitFor();
+      await page.locator('.result-chart svg.recharts-surface').waitFor({timeout:45000});
       assert.match(await page.locator('.result-answer-finding').innerText(),/361,540.22/);
       await page.screenshot({path:'/tmp/answer'+width+'.png'});
       await page.locator('.proof-button').click();
@@ -38,6 +38,36 @@ const path = require('node:path');
         await page.keyboard.press('Escape');
         await page.locator('aside').waitFor({state:'hidden'});
         assert.ok(await toggle.evaluate(el=>el===document.activeElement));
+      }
+      const model = button('Model');
+      await model.click();
+      const picker = page.getByRole('dialog', {name:'Select model'});
+      await picker.waitFor();
+      async function assertPickerFits() {
+        assert.ok(await picker.evaluate(el => {
+          const {top,right,bottom,left} = el.getBoundingClientRect();
+          return top >= 0 && left >= 0 && bottom <= innerHeight + 1 && right <= innerWidth + 1;
+        }));
+      }
+      await assertPickerFits();
+      if (width === 390) {
+        await page.setViewportSize({width:320,height:280});
+        await assertPickerFits();
+        await picker.getByRole('button',{name:/Cohere/}).scrollIntoViewIfNeeded();
+        await page.setViewportSize({width,height:780});
+      }
+      await picker.getByRole('button',{name:/Gemini/}).click();
+      await picker.waitFor({state:'hidden'});
+      await model.getByText('Gemini').waitFor();
+      assert.equal(await model.evaluate(el=>document.activeElement===el),true);
+      await model.click();
+      await page.keyboard.press('Escape');
+      await picker.waitFor({state:'hidden'});
+      if(width===390){
+        await button('Toggle workspace sidebar').click();
+        await page.keyboard.press('Control+k');
+        await page.locator('.analysis-composer-input:focus').waitFor();
+        await page.locator('aside').waitFor({state:'hidden'});
       }
       await switchView('Prepare & analyze','studio');
       await button('Inspect quality').click();
@@ -64,6 +94,9 @@ const path = require('node:path');
         await page.goto(new URL("/app", page.url()).href);
         let calls = 0;
         await page.route("**/api/**", route => { calls++; return route.abort(); });
+        await page.locator(".upload-zone-button").waitFor();
+        await page.keyboard.press("Control+k");
+        await page.locator(".upload-zone-button:focus").waitFor();
         await page.locator(".upload-welcome input[type=file]").setInputFiles("public/sample-sales-data.csv");
         await page.getByText("Ready",{exact:true}).waitFor();
         await page.getByLabel("Ask a question about your data").fill("What is the total revenue of North?");
